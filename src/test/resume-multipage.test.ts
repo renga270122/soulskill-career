@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { buildResume } from "@/lib/resume-layout";
 import { emptyCareer } from "@/lib/career-schema";
-import { defaultPresentation } from "@/lib/resume-design";
+import { defaultPresentation, selectDesign, templates } from "@/lib/resume-design";
+import { resumeSections } from "@/lib/resume-document";
 
 const long = "Led design and delivery of distributed IoT telemetry pipelines across twelve product lines, mentoring a team of eight engineers. ";
 const content = {
@@ -18,6 +19,20 @@ const realFetch = globalThis.fetch;
 beforeAll(() => { globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => realFetch(new URL(String(input), "http://localhost:8080"), init)) as typeof fetch; });
 
 describe("multipage layout", () => {
+  it("keeps ATS-first templates in section reading order with standard headings and unchanged facts", async () => {
+    const original = structuredClone(content);
+    for (const template of templates.filter(t => t.ats)) {
+      const presentation = selectDesign(defaultPresentation(), template.key);
+      const result = await buildResume(content, template.key, presentation);
+      const text = result.pages.flatMap(p => p.lines.map(l => l.text));
+      const headings = resumeSections(content, presentation).map(s => s.title.toUpperCase());
+      const positions = headings.map(h => text.indexOf(h));
+      expect(positions.every(p => p >= 0)).toBe(true);
+      expect(positions).toEqual([...positions].sort((a, b) => a - b));
+      for (const entry of content.experience) expect(text.join(" ")).toContain(`${entry.role} · ${entry.company}`);
+      expect(content).toEqual(original);
+    }
+  }, 30000);
   it("breaks long resumes into numbered pages without clipping", async () => {
     const a4 = await buildResume(content, "classic", defaultPresentation());
     expect(a4.pages.length).toBeGreaterThan(1);

@@ -28,18 +28,18 @@ const noShapes = () => [] as LayoutShape[];
 const topRule = (w: number, _h: number, m: number): LayoutShape[] => [{ kind: "line", x: m, y: 24, w: w - 2 * m, h: 0 }];
 
 const configs: Record<ResumeTemplate, TemplateConfig> = {
-  classic: { margin: 44, nameSize: 27, nameAccent: false, centerHeader: false, heading: upper, headingSize: 10, headingRule: false, bodySize: 9.5, headerGap: 14, twoColumn: false, pageShapes: topRule },
-  modern: { margin: 44, nameSize: 27, nameAccent: true, centerHeader: false, heading: upper, headingSize: 10, headingRule: false, bodySize: 9.5, headerGap: 14, twoColumn: false, pageShapes: w => [{ kind: "rect", x: 0, y: 0, w, h: 6 }] },
-  executive: { margin: 44, nameSize: 27, nameAccent: true, centerHeader: true, heading: upper, headingSize: 10, headingRule: false, bodySize: 9.5, headerGap: 16, twoColumn: false, pageShapes: topRule },
-  technical: { margin: 44, nameSize: 25, nameAccent: true, centerHeader: false, heading: t => `// ${t}`, headingSize: 10, headingRule: false, bodySize: 9.5, headerGap: 14, twoColumn: false, pageShapes: noShapes },
-  innovator: { margin: 48, nameSize: 28, nameAccent: true, centerHeader: false, heading: upper, headingSize: 11, headingRule: true, bodySize: 9.5, headerGap: 16, twoColumn: false, pageShapes: noShapes },
-  corporate: { margin: 50, nameSize: 25, nameAccent: false, centerHeader: false, heading: upper, headingSize: 10, headingRule: true, bodySize: 9.5, headerGap: 14, twoColumn: false, pageShapes: noShapes },
-  creative: { margin: 44, nameSize: 30, nameAccent: true, centerHeader: false, heading: upper, headingSize: 10, headingRule: false, bodySize: 9.5, headerGap: 14, twoColumn: false, pageShapes: w => [{ kind: "rect", x: 0, y: 0, w, h: 12 }] },
-  graduate: { margin: 44, nameSize: 26, nameAccent: true, centerHeader: false, heading: upper, headingSize: 10, headingRule: false, bodySize: 9.5, headerGap: 14, twoColumn: false, pageShapes: w => [{ kind: "rect", x: w - 60, y: 30, w: 16, h: 16 }] },
-  minimal: { margin: 60, nameSize: 23, nameAccent: false, centerHeader: false, heading: upper, headingSize: 10, headingRule: false, bodySize: 9.5, headerGap: 18, twoColumn: false, pageShapes: noShapes },
-  contemporary: { margin: 44, nameSize: 27, nameAccent: true, centerHeader: false, heading: upper, headingSize: 10, headingRule: false, bodySize: 9.5, headerGap: 14, twoColumn: false, pageShapes: (_w, h) => [{ kind: "rect", x: 20, y: 30, w: 3, h: h - 60 }] },
-  projects: { margin: 44, nameSize: 27, nameAccent: true, centerHeader: false, heading: upper, headingSize: 10, headingRule: false, bodySize: 9.5, headerGap: 14, twoColumn: false, pageShapes: () => [{ kind: "rect", x: 24, y: 38, w: 6, h: 35 }] },
-  columns: { margin: 44, nameSize: 27, nameAccent: true, centerHeader: false, heading: upper, headingSize: 10, headingRule: false, bodySize: 9.5, headerGap: 14, twoColumn: true, pageShapes: (w, h, m) => [{ kind: "line", x: w - m - (w - 2 * m) * 0.32 - 14, y: 140, w: 0, h: h - 140 - m }] },
+  classic: { margin: 48, nameSize: 30, nameAccent: false, centerHeader: false, heading: upper, headingSize: 11, headingRule: true, bodySize: 10.5, headerGap: 14, twoColumn: false, pageShapes: topRule },
+  modern: { margin: 48, nameSize: 32, nameAccent: true, centerHeader: false, heading: upper, headingSize: 11, headingRule: true, bodySize: 10.5, headerGap: 14, twoColumn: false, pageShapes: w => [{ kind: "rect", x: 0, y: 0, w, h: 6 }] },
+  executive: { margin: 54, nameSize: 31, nameAccent: true, centerHeader: true, heading: upper, headingSize: 11, headingRule: true, bodySize: 10.5, headerGap: 16, twoColumn: false, pageShapes: topRule },
+  technical: { margin: 46, nameSize: 28, nameAccent: true, centerHeader: false, heading: upper, headingSize: 11, headingRule: true, bodySize: 10.5, headerGap: 14, twoColumn: false, pageShapes: noShapes },
+  innovator: { margin: 48, nameSize: 28, nameAccent: true, centerHeader: false, heading: upper, headingSize: 11, headingRule: true, bodySize: 10.5, headerGap: 16, twoColumn: false, pageShapes: noShapes },
+  corporate: { margin: 50, nameSize: 29, nameAccent: false, centerHeader: false, heading: upper, headingSize: 11, headingRule: true, bodySize: 10.5, headerGap: 14, twoColumn: false, pageShapes: noShapes },
+  creative: { margin: 44, nameSize: 30, nameAccent: true, centerHeader: false, heading: upper, headingSize: 11, headingRule: true, bodySize: 10.5, headerGap: 14, twoColumn: false, pageShapes: w => [{ kind: "rect", x: 0, y: 0, w, h: 12 }] },
+  graduate: { margin: 48, nameSize: 29, nameAccent: true, centerHeader: false, heading: upper, headingSize: 11, headingRule: true, bodySize: 10.5, headerGap: 14, twoColumn: false, pageShapes: topRule },
+  minimal: { margin: 60, nameSize: 23, nameAccent: false, centerHeader: false, heading: upper, headingSize: 11, headingRule: true, bodySize: 10.5, headerGap: 18, twoColumn: false, pageShapes: noShapes },
+  contemporary: { margin: 44, nameSize: 27, nameAccent: true, centerHeader: false, heading: upper, headingSize: 11, headingRule: true, bodySize: 10.5, headerGap: 14, twoColumn: false, pageShapes: (_w, h) => [{ kind: "rect", x: 20, y: 30, w: 3, h: h - 60 }] },
+  projects: { margin: 44, nameSize: 27, nameAccent: true, centerHeader: false, heading: upper, headingSize: 11, headingRule: true, bodySize: 10.5, headerGap: 14, twoColumn: false, pageShapes: () => [{ kind: "rect", x: 24, y: 38, w: 6, h: 35 }] },
+  columns: { margin: 44, nameSize: 27, nameAccent: true, centerHeader: false, heading: upper, headingSize: 11, headingRule: true, bodySize: 10.5, headerGap: 14, twoColumn: true, pageShapes: (w, h, m) => [{ kind: "line", x: w - m - (w - 2 * m) * 0.32 - 14, y: 140, w: 0, h: h - 140 - m }] },
 };
 
 const cachedFonts: Partial<Record<Presentation["font"], string>> = {};
@@ -71,7 +71,7 @@ export async function buildResume(content: CareerData, template: ResumeTemplate,
   const wrap = (text: string, size: number, available: number) => { pdf.setFontSize(size); return pdf.splitTextToSize(text, available) as string[]; };
   const measure = (text: string, size: number, available: number) => wrap(text, size, available).length * lineHeight(size) + 5;
   const entryHeight = (e: { heading: string; meta: string; body: string }, available: number) =>
-    (e.heading ? measure(e.heading, 10, available) : 0) + (e.meta ? measure(e.meta, 8, available) : 0) + (e.body ? measure(e.body, cfg.bodySize, available) : 0) + 5;
+    (e.heading ? measure(e.heading, 11, available) : 0) + (e.meta ? measure(e.meta, 9.5, available) : 0) + (e.body ? measure(e.body, cfg.bodySize, available) : 0) + 5;
   const write = (text: string, size: number, accent = false, x = margin, available = width - 2 * margin, centered = false) => {
     for (const line of wrap(text, size, available)) {
       if (y + size * 0.35 > bottom) newPage();
@@ -83,7 +83,7 @@ export async function buildResume(content: CareerData, template: ResumeTemplate,
 
   write(content.full_name || "Your name", cfg.nameSize, cfg.nameAccent, margin, width - 2 * margin, cfg.centerHeader);
   if (content.headline || content.current_role) write(content.headline || content.current_role, 11, false, margin, width - 2 * margin, cfg.centerHeader);
-  if (resumeContact(content)) write(resumeContact(content), 8, false, margin, width - 2 * margin, cfg.centerHeader);
+  if (resumeContact(content)) write(resumeContact(content), 9.5, false, margin, width - 2 * margin, cfg.centerHeader);
   y += cfg.headerGap;
   const headerEnd = y;
 
@@ -97,12 +97,12 @@ export async function buildResume(content: CareerData, template: ResumeTemplate,
       if (y > margin && y + headingH + (first ? entryHeight(first, available) : 0) > bottom) newPage();
       const headingPage = page, headingY = y;
       write(headingText, cfg.headingSize, true, x, available);
-      if (cfg.headingRule) pages[headingPage]?.shapes.push({ kind: "line", x, y: headingY + lineHeight(cfg.headingSize) - 4, w: available, h: 0 });
+      if (cfg.headingRule) pages[headingPage]?.shapes.push({ kind: "line", x, y: headingY + 5, w: available, h: 0 });
       for (const e of section.entries) {
         // Keep each entry together when it fits on one page.
         if (y > margin && y + entryHeight(e, available) > bottom && entryHeight(e, available) < bottom - margin) newPage();
-        if (e.heading) write(e.heading, 10, false, x, available);
-        if (e.meta) write(e.meta, 8, false, x, available);
+        if (e.heading) write(e.heading, 11, false, x, available);
+        if (e.meta) write(e.meta, 9.5, false, x, available);
         if (e.body) write(e.body, cfg.bodySize, false, x, available);
         y += 5;
       }

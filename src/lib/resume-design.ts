@@ -17,14 +17,14 @@ export type Presentation = z.infer<typeof presentationSchema>;
 export function defaultPresentation(): Presentation { return presentationSchema.parse({}); }
 export const sectionLabels: Record<SectionKey, string> = { summary: "Professional summary", experience: "Work experience", education: "Education", skills: "Skills", projects: "Projects", certifications: "Certifications" };
 export const templates = [
-  { key: "classic", name: "Classic", category: "ATS-first Professional", ats: true, motif: "rule", note: "Single-column structure that parses cleanly." },
+  { key: "classic", name: "Classic", category: "ATS-first Professional", ats: true, motif: "rule", note: "Timeless editorial layout with crisp section rules." },
   { key: "modern", name: "Modern", category: "Modern Professional", ats: true, motif: "band", note: "A confident accent and generous rhythm." },
   { key: "executive", name: "Executive", category: "Leadership & Management", ats: true, motif: "center", note: "A composed, centered introduction." },
-  { key: "technical", name: "Tech Professional", category: "Software & Engineering", ats: true, motif: "code", note: "Precise typography. Skills in focus." },
+  { key: "technical", name: "Tech Professional", category: "Software & Engineering", ats: true, motif: "code", note: "Standard headings and a skills-first reading order." },
   { key: "innovator", name: "Innovator", category: "AI, Data & Emerging Tech", ats: true, motif: "ruled", note: "Forward-looking structure for emerging fields." },
   { key: "corporate", name: "Corporate", category: "Finance, HR & Operations", ats: true, motif: "underline", note: "Conservative, boardroom-ready presentation." },
   { key: "creative", name: "Creative", category: "Marketing & Design", ats: true, motif: "block", note: "Expressive headings, readable content." },
-  { key: "graduate", name: "Graduate", category: "Entry Level & Internships", ats: true, motif: "education", note: "Education and potential take the lead." },
+  { key: "graduate", name: "Graduate", category: "Entry Level & Internships", ats: true, motif: "education", note: "An understated header with education in focus." },
   { key: "minimal", name: "Essential", category: "Minimalist", ats: true, motif: "quiet", note: "Only the details that matter." },
   { key: "contemporary", name: "Contour", category: "Contemporary", ats: true, motif: "rail", note: "A slim accent with an editorial feel." },
   { key: "projects", name: "Portfolio", category: "Project-focused", ats: true, motif: "projects", note: "Bring your work to the foreground." },

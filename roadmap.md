@@ -3,6 +3,7 @@
 - [x] Update public information and career copy; verify candidate-only registration payload without creating a test account, signed-in career tools and desktop/mobile navigation. Real Google/email sign-in and historical non-career account end-to-end checks not exercised; existing auth preserved, routing rules tested.
 
 # Premium International Resume Studio redesign (uploaded spec)
+- [x] Refine existing templates with larger readable typography, elegant section rules and clearer premium gallery guidance; 83 tests pass including standard headings, unchanged facts and single-column reading order. Corporate desktop and Executive phone previews verified. External ATS compatibility and newly downloaded exports were not exercised.
 - [x] Audit existing resume builder: routes, data model, templates, PDF/DOCX export, ATS, AI integrations.
 - [x] Eight spec templates (Classic, Modern, Executive, Tech Professional, Innovator, Corporate, Creative, Graduate) with distinct layout configs; four legacy designs preserved. Database constraint widened for the two new keys.
 - [x] Studio interface: gallery with distinct thumbnails, live preview, debounced autosave with race guard, desktop split view; verified persistence across reload.
