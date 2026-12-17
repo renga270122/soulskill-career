@@ -349,6 +349,10 @@ export type Database = {
           declared: boolean
           declared_at: string
           expires_at: string
+          free_used: boolean
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
           user_id: string
         }
         ComputedFields: never
@@ -357,6 +361,10 @@ export type Database = {
           declared?: boolean
           declared_at?: string
           expires_at: string
+          free_used?: boolean
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
           user_id: string
         }
         Update: {
@@ -364,6 +372,10 @@ export type Database = {
           declared?: boolean
           declared_at?: string
           expires_at?: string
+          free_used?: boolean
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
           user_id?: string
         }
         Relationships: [
@@ -810,6 +822,22 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      list_eligibility_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          category: string
+          declared_at: string
+          email: string
+          expires_at: string
+          full_name: string
+          request_user_id: string
+          status: string
+        }[]
+      }
+      review_eligibility: {
+        Args: { _approve: boolean; _user_id: string }
+        Returns: undefined
       }
       set_default_resume: { Args: { resume_id: string }; Returns: undefined }
       start_career_journey: {

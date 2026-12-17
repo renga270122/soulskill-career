@@ -88,4 +88,5 @@
 
 # Cover letters and approved free access
 - [ ] Cover letter generator: AI draft grounded in a saved resume, keyword match against the job description, save/edit/delete, copy and Word download.
-- [ ] Free Career Support needs owner approval: pending/approved/declined declarations, admin review screen, owner account made administrator.
+- [ ] Free Career Support: freshers only (fresh graduates, first-time job seekers), owner approval on a review screen, 3 months free once per account; owner account made administrator.
+- [ ] New prices ₹99/₹199/₹299/₹599 — waiting on whether they apply to everyone or freshers only.
