@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Brand } from "@/components/Brand";
 import { Button } from "@/components/ui/button";
+import dawn from "@/assets/dawn-horizon.webp.asset.json";
 
 export function PublicFooter() {
   return (
@@ -39,13 +40,19 @@ export function PublicPage({ title, intro, children }: { title: string; intro: s
           </nav>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-16 md:py-24">
-        <p className="text-xs font-semibold uppercase text-primary">SoulSkill by Soulvest.ai</p>
-        <h1 className="mt-4 font-display text-5xl text-foreground md:text-6xl">{title}</h1>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">{intro}</p>
-        <div className="mt-12 max-w-3xl space-y-10 text-base leading-relaxed text-muted-foreground [&_h2]:mb-3 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:text-foreground [&_p+p]:mt-4 [&_a]:underline [&_a]:underline-offset-4 [&_li]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">
+      <main className="flex-1">
+        <section className="relative isolate overflow-hidden border-b border-border">
+          <img src={dawn.url} alt="" width={1600} height={686} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover object-right" />
+          <div className="absolute inset-0 -z-10 bg-linear-to-r from-background via-background/80 to-background/10" />
+          <div className="mx-auto w-full max-w-6xl px-6 py-16 md:py-20">
+            <p className="text-xs font-semibold uppercase text-primary">SoulSkill by Soulvest.ai</p>
+            <h1 className="mt-4 font-display text-5xl text-foreground md:text-6xl">{title}</h1>
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">{intro}</p>
+          </div>
+        </section>
+        <div className="mx-auto w-full max-w-6xl px-6 py-12 md:py-16"><div className="max-w-3xl space-y-10 text-base leading-relaxed text-muted-foreground [&_h2]:mb-3 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:text-foreground [&_p+p]:mt-4 [&_a]:underline [&_a]:underline-offset-4 [&_li]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">
           {children}
-        </div>
+        </div></div>
       </main>
       <PublicFooter />
     </div>

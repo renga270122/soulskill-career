@@ -7,6 +7,7 @@ import { BASIC_FEATURES, FeatureList, FULL_FEATURES, PlanCards } from "@/compone
 import { earlyAccessQuery, plansQuery } from "@/lib/billing-queries";
 import { AI_MONTHLY_LIMIT } from "@/lib/pricing";
 import { pageMeta } from "@/lib/page-meta";
+import dawn from "@/assets/dawn-horizon.webp.asset.json";
 
 export const Route = createFileRoute("/pricing")({
   staticData: { sitemap: true },
@@ -27,10 +28,14 @@ function PricingPage() {
     <div className="flex min-h-screen flex-col bg-background">
       <header className="border-b border-border"><div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6"><Brand /><Button asChild variant="ink"><Link to="/auth">Sign in</Link></Button></div></header>
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-16 px-6 py-16 md:py-24">
-        <section className="max-w-3xl">
+        <section className="relative isolate overflow-hidden rounded-2xl border border-border p-8 md:p-12">
+          <img src={dawn.url} alt="" width={1600} height={686} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover object-right" />
+          <div className="absolute inset-0 -z-10 bg-linear-to-r from-background via-background/80 to-background/10" />
+          <div className="max-w-3xl">
           <p className="text-xs font-semibold uppercase text-primary">Our social-impact commitment</p>
           <h1 className="mt-4 font-display text-4xl text-foreground md:text-6xl">Your Career Shouldn't Be Limited by Your Wallet.</h1>
           <p className="mt-6 text-lg leading-relaxed text-muted-foreground">Whether you're starting your first job or rebuilding after a layoff, SoulSkill is here to support your journey.</p>
+          </div>
         </section>
 
         {early && <section className="rounded-2xl border border-primary bg-card p-8 shadow-sm">

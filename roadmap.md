@@ -111,4 +111,10 @@
 - [ ] Premium reminder emails to members who agreed (for later, when paid plans start): needs a marketing email service; not sendable through the built-in app emails.
 
 # Motivational visual redesign (requested 2026-12-17)
-- [ ] Redesign the home page with striking motivational visuals about job search and growth; show affirmations beside the resume while preparing it in Resume Studio. Original imagery and wording only; no outcome guarantees. Scope beyond home page and Resume Studio waits on the owner's answer.
+- [x] Every screen: new sunrise imagery and affirmations on the home page, sign-in, public pages, Pricing and a daily-affirmation banner on all workspace screens; affirmation card beside the resume in Resume Studio. Original imagery and wording; no outcome guarantees. Home page keeps a photo (owner's choice). Checked on phone and desktop with no sideways overflow; 98 tests pass.
+
+# Preparation suggestions (requested 2026-12-17)
+- [x] Suggest practice and learning sites (LeetCode, HackerRank, GeeksforGeeks, OnlineGDB and others) by profession/industry on Interview prep; links only, labelled as independent sites.
+
+# Unique positioning (stated 2026-12-17)
+- [x] Lead the home page with: resume builder inspired by The Secret by Rhonda Byrne — Manifest, Believe, Achieve through Visualization, Affirmations and Desired actions; with an independence note. "First" claim left out until verified.

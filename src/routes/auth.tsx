@@ -11,6 +11,8 @@ import { Brand } from "@/components/Brand";
 import { PublicFooter } from "@/components/PublicPages";
 import { createSignInHandoff } from "@/lib/sign-in-flow";
 import { careerSignupMetadata } from "@/lib/auth";
+import stepsAsset from "@/assets/rising-steps.webp.asset.json";
+import { affirmationAt, affirmationIndex } from "@/lib/affirmations";
 
 type Search = { mode?: "signin" | "signup" | undefined };
 
@@ -103,12 +105,14 @@ function AuthPage() {
 
   return (
     <div className="grid min-h-screen bg-background md:grid-cols-2">
-      <aside className="hidden flex-col justify-between bg-hero p-12 text-foreground md:flex">
+      <aside className="relative isolate hidden flex-col justify-between overflow-hidden p-12 text-foreground md:flex">
+        <img src={stepsAsset.url} alt="" width={900} height={1200} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-b from-background/80 via-background/30 to-background/90" />
         <Brand />
         <blockquote className="font-display text-4xl leading-tight">
           Believe in Your Potential.<br /><em>Build Your Future.</em><p className="mt-6 font-sans text-sm text-muted-foreground">Manifest. Believe. Achieve.</p>
         </blockquote>
-        <p className="text-sm text-muted-foreground">Your career work stays in your personal workspace.</p>
+        <div><p className="font-display text-xl text-foreground">“{affirmationAt(affirmationIndex())}”</p><p className="mt-3 text-sm text-muted-foreground">Your career work stays in your personal workspace.</p></div>
       </aside>
       <main className="flex flex-col px-6 py-8">
         <div className="md:hidden"><Brand /></div>

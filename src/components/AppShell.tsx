@@ -10,6 +10,7 @@ import { useRoles, homeForRoles } from "@/lib/auth";
 import { Brand } from "@/components/Brand";
 import { Button } from "@/components/ui/button";
 import { PublicFooter } from "@/components/PublicPages";
+import { WorkspaceBanner } from "@/components/Affirmation";
 
 type NavItem = { label: string; icon: typeof User; to?: "/candidate" | "/profile" | "/resumes" | "/settings" | "/journey" | "/vision-board" | "/affirmations" | "/journal" | "/action-plan" | "/routine" | "/coach" | "/applications" | "/find-jobs" | "/interview-prep" | "/growth-report" | "/ats-check" | "/billing" | "/feedback" };
 
@@ -85,7 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <ul className="grid gap-1 min-[380px]:grid-cols-2" onClick={() => setMenuOpen(false)}>{navigation.map(item => <NavRow key={item.label} item={item} />)}<NavRow item={{label:"Plans & billing",icon:Star,to:"/billing"}} /><NavRow item={{label:"Privacy & account",icon:Settings,to:"/settings"}} /></ul>
           <Button variant="ghost" onClick={signOut} className="mt-3"><LogOut />Sign out</Button>
         </nav>}
-        <main className="min-w-0 flex-1 px-5 py-8 md:px-10 md:py-10">{children}</main>
+        <main className="min-w-0 flex-1 px-5 py-8 md:px-10 md:py-10"><WorkspaceBanner />{children}</main>
         <PublicFooter />
       </div>
     </div>
