@@ -83,7 +83,7 @@
 - [x] Free Career Support now requires approval for fresh graduates and first-time job seekers: 90 days once per account, no auto-charge; approval activation verification waits for the owner account.
 - [x] Premium ₹99/₹199/₹299/₹499 plans from the database, savings/expiry display, Popular/Best Value; prices verified in public pricing and signed-in billing.
 - [x] Server-side gating: AI tools (50/month fair use), premium templates, multiple resumes; ATS behind upgrade prompt. Tests for prices, access, expiry, signatures.
-- [ ] Live Razorpay checkout, webhook and all four paid durations end-to-end — blocked: Razorpay test keys not yet provided.
+- [ ] Razorpay Standard Checkout: complete existing order creation, checkout modal, verified activation and webhook; verify ₹99/₹199/₹299/₹499 durations — blocked: secure Razorpay connection was declined; exposed credentials must be regenerated and entered securely. Latest request is test payments, superseding live setup.
 - [ ] Cover letter generation — not built yet (feature does not exist in the app).
 
 # Cover letters and approved free access
@@ -92,7 +92,7 @@
 - [x] Apply ₹99/₹199/₹299/₹499 to everyone; explicit one-time 14-day trial and approved fresher access reflected in billing and secure access checks. 82 tests pass; desktop/mobile price and warning checks pass.
 - [ ] Verify trial activation and owner approval end-to-end — no real account access changed for testing; owner approval account has not signed up.
 
-- [ ] Connect Razorpay and test all four durations — blocked: owner has no test keys yet; no simulated payments.
+- [ ] Connect Razorpay and test all four durations — blocked: secure connection declined; no simulated payments or activation.
 
 - [ ] Assign fresher-approval permission to soulvest1111@gmail.com after its verified SoulSkill account exists.
 
