@@ -71,6 +71,13 @@
       "when": 1794332919476,
       "tag": "0009_pricing_eligibility_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797525088489,
+      "tag": "0010_community_read_requires_member_role",
+      "breakpoints": true
     }
   ]
 }
