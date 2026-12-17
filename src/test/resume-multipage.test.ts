@@ -33,6 +33,22 @@ describe("multipage layout", () => {
       expect(content).toEqual(original);
     }
   }, 30000);
+  it("preserves every entry when both columns run across multiple pages", async () => {
+    const original = structuredClone(content);
+    for (const template of ["creative", "contemporary", "columns"] as const) {
+      const result = await buildResume(content, template, defaultPresentation());
+      const text = result.pages.flatMap(p => p.lines.map(l => l.text)).join(" ");
+      for (const entry of content.experience) expect(text).toContain(entry.role);
+      for (const skill of content.skills) expect(text).toContain(skill.name);
+      expect(result.pages.every(p => p.lines.length > 0)).toBe(true);
+      for (const p of result.pages) for (const l of p.lines) {
+        expect(l.y).toBeLessThan(result.height - 20);
+        expect(l.x).toBeGreaterThan(0);
+        expect(l.x).toBeLessThan(result.width);
+      }
+      expect(content).toEqual(original);
+    }
+  }, 30000);
   it("breaks long resumes into numbered pages without clipping", async () => {
     const a4 = await buildResume(content, "classic", defaultPresentation());
     expect(a4.pages.length).toBeGreaterThan(1);

@@ -156,6 +156,10 @@
 .resume-text-fill { fill: var(--resume-ink); }
 .resume-accent-fill { fill: var(--resume-accent); background: var(--resume-accent); }
 .resume-accent-stroke { stroke: var(--resume-accent); fill: none; }
+.resume-tone-accent { fill: var(--resume-accent); }
+.resume-tone-ink { fill: var(--resume-ink); }
+.resume-tone-paper { fill: var(--resume-paper); }
+.resume-tone-tint { fill: color-mix(in srgb, var(--resume-accent) 7%, var(--resume-paper)); }
 .resume-font-sans { font-family: "Resume-sans", sans-serif; }
 .resume-font-serif { font-family: "Resume-serif", serif; }
 .resume-font-mono { font-family: "Resume-mono", monospace; }

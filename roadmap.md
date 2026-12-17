@@ -3,6 +3,7 @@
 - [x] Update public information and career copy; verify candidate-only registration payload without creating a test account, signed-in career tools and desktop/mobile navigation. Real Google/email sign-in and historical non-career account end-to-end checks not exercised; existing auth preserved, routing rules tested.
 
 # Premium International Resume Studio redesign (uploaded spec)
+- [ ] Create distinct ATS Professional and Visual Professional collections, real-content thumbnails, editorial headers and sidebar designs; verify pagination, preview/PDF parity and desktop/mobile selection.
 - [x] Refine existing templates with larger readable typography, elegant section rules and clearer premium gallery guidance; 83 tests pass including standard headings, unchanged facts and single-column reading order. Corporate desktop and Executive phone previews verified. External ATS compatibility and newly downloaded exports were not exercised.
 - [x] Audit existing resume builder: routes, data model, templates, PDF/DOCX export, ATS, AI integrations.
 - [x] Eight spec templates (Classic, Modern, Executive, Tech Professional, Innovator, Corporate, Creative, Graduate) with distinct layout configs; four legacy designs preserved. Database constraint widened for the two new keys.
@@ -88,6 +89,7 @@
 - [ ] Cover letter generation — not built yet (feature does not exist in the app).
 
 # Cover letters and approved free access
+- [ ] Add profession-agnostic industry and target-country settings with source-backed UK guidance and an honest international fallback; use context in AI suggestions, without claiming universal regulatory compliance.
 - [ ] Cover letter generator: AI draft grounded in a saved resume, keyword match against the job description, save/edit/delete, copy and Word download.
 - [ ] Free Career Support: freshers only (fresh graduates, first-time job seekers), owner approval on a review screen, 3 months free once per account; approval account soulvest1111@gmail.com — permission blocked until that account signs up.
 - [x] Apply ₹99/₹199/₹299/₹499 to everyone; explicit one-time 14-day trial and approved fresher access reflected in billing and secure access checks. 82 tests pass; desktop/mobile price and warning checks pass.
