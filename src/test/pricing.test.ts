@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createHmac } from "node:crypto";
-import { effectiveMonthlyPaise, expiryFrom, resolveAccess, savingsVsMonthly, renewalDue } from "@/lib/pricing";
+import { designNeedsFullAccess, effectiveMonthlyPaise, expiryFrom, resolveAccess, savingsVsMonthly, renewalDue } from "@/lib/pricing";
 import { verifyHmac } from "@/lib/razorpay.server";
 
 const monthly = { price_paise: 9900, duration_days: 30 };
@@ -27,5 +27,14 @@ describe("razorpay signatures", () => {
     const sig = createHmac("sha256", "secret").update("order_1|pay_1").digest("hex");
     expect(await verifyHmac("secret", "order_1|pay_1", sig)).toBe(true);
     expect(await verifyHmac("secret", "order_1|pay_2", sig)).toBe(false);
+  });
+});
+
+describe("basic plan designs", () => {
+  it("only Classic and Modern are free of the full-access requirement", () => {
+    expect(designNeedsFullAccess("classic")).toBe(false);
+    expect(designNeedsFullAccess("modern")).toBe(false);
+    expect(designNeedsFullAccess("executive")).toBe(true);
+    expect(designNeedsFullAccess("corporate")).toBe(true);
   });
 });

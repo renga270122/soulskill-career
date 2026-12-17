@@ -5,37 +5,44 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import type { CareerData } from "@/lib/career-schema";
 import type { Presentation } from "@/lib/resume-design";
-import { analyzeKeywordMatch, extractJDKeywords, parseKeywords } from "@/lib/ats-match";
+import { useServerFn } from "@tanstack/react-start";
+import type { analyzeKeywordMatch } from "@/lib/ats-match";
+import { extractAtsKeywords, runAtsMatch } from "@/lib/access.functions";
 
 export function ATSChecker({ content, presentation }: { content: CareerData; presentation?: Presentation }) {
   const [jd, setJD] = useState("");
   const [keywords, setKeywords] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const extractKeywords = useServerFn(extractAtsKeywords), runMatch = useServerFn(runAtsMatch);
   const [snapshot, setSnapshot] = useState<{ result: ReturnType<typeof analyzeKeywordMatch>; source: string } | null>(null);
   const source = JSON.stringify({ content, presentation, jd, keywords });
   const result = snapshot?.source === source ? snapshot.result : null;
-  function extract() {
+  async function extract() {
     setError(""); setSnapshot(null);
     if (jd.trim().length < 20) { setError("Paste a job description of at least 20 characters."); return; }
-    setKeywords(extractJDKeywords(jd).join(", "));
+    setBusy(true);
+    try { setKeywords((await extractKeywords({ data: { jd } })).keywords.join(", ")); }
+    catch (e) { setError(e instanceof Error ? e.message : "Keywords could not be extracted. Please try again."); }
+    finally { setBusy(false); }
   }
-  function check(e: React.FormEvent) {
+  async function check(e: React.FormEvent) {
     e.preventDefault(); setError("");
     if (jd.trim().length < 20) { setError("Paste the job description first."); return; }
-    const terms = parseKeywords(keywords);
-    if (!terms.length) { setError("Extract or enter the job’s keywords before checking."); return; }
-    const jdTokens = extractJDKeywords(jd); // Review-only terms may include phrases and stopwords.
-    if (!jdTokens.length) { setError("Use a job description containing meaningful career terms."); return; }
-    setSnapshot({ result: analyzeKeywordMatch(content, terms, presentation), source });
+    if (!keywords.trim()) { setError("Extract or enter the job’s keywords before checking."); return; }
+    setBusy(true);
+    try { setSnapshot({ result: await runMatch({ data: { jd, keywords, content, presentation } }), source }); }
+    catch (e) { setError(e instanceof Error ? e.message : "The match could not be checked. Please try again."); }
+    finally { setBusy(false); }
   }
   return <section className="min-w-0 space-y-6">
-    <div><h2 className="font-display text-2xl">Match your resume to the role</h2><p className="mt-2 text-sm text-muted-foreground">Keyword coverage estimate, not an actual ATS screening result or job-outcome prediction. English keyword extraction; no AI upload and no changes to your resume.</p></div>
+    <div><h2 className="font-display text-2xl">Match your resume to the role</h2><p className="mt-2 text-sm text-muted-foreground">Keyword coverage estimate, not an actual ATS screening result or job-outcome prediction. English keyword extraction; no AI is used and your resume is not changed.</p></div>
     <form onSubmit={check} className="space-y-4">
       <div className="space-y-2"><Label htmlFor="ats-jd">Job description</Label><Textarea id="ats-jd" rows={7} maxLength={20000} value={jd} onChange={e => { setJD(e.target.value); setKeywords(""); setSnapshot(null); }} placeholder="Paste the responsibilities, required skills and qualifications…" /></div>
-      <Button type="button" variant="outline" onClick={extract}><RefreshCw />Extract JD keywords</Button>
+      <Button type="button" variant="outline" disabled={busy} onClick={extract}><RefreshCw />Extract JD keywords</Button>
       <div className="space-y-2"><Label htmlFor="ats-keywords">Keywords to check</Label><Textarea id="ats-keywords" rows={4} maxLength={6000} value={keywords} onChange={e => setKeywords(e.target.value)} placeholder="SQL, project management, communication…" /><p className="text-xs text-muted-foreground">Review the extracted terms. Remove irrelevant words or add exact phrases from the JD, separated by commas. Up to 100 unique terms.</p></div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button variant="ink"><ScanText />Check match score</Button>
+      <Button variant="ink" disabled={busy}><ScanText />{busy ? "Checking…" : "Check match score"}</Button>
     </form>
     {snapshot && !result && <p role="status" className="text-sm text-muted-foreground">Inputs changed. Check again for an updated score.</p>}
     {result && <div className="space-y-6" aria-live="polite">

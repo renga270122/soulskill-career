@@ -5,6 +5,8 @@ export const AI_MONTHLY_LIMIT = 50;
 export const ELIGIBILITY_DAYS = 180;
 export const BASIC_TEMPLATES = ["classic", "modern"] as const;
 export const BASIC_RESUME_LIMIT = 1;
+/** Designs outside the basic set need Career Support or Premium access to save or export. */
+export function designNeedsFullAccess(design: string) { return !(BASIC_TEMPLATES as readonly string[]).includes(design); }
 export const ELIGIBILITY_CATEGORIES = [
   { id: "fresh_graduate", label: "Fresh graduate" },
   { id: "first_time_job_seeker", label: "First-time job seeker" },

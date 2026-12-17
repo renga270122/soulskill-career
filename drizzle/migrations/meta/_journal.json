@@ -78,6 +78,13 @@
       "when": 1797525088489,
       "tag": "0010_community_read_requires_member_role",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797525578077,
+      "tag": "0011_harden_roles_access_and_resume_limits",
+      "breakpoints": true
     }
   ]
 }
