@@ -88,7 +88,9 @@
 
 # Cover letters and approved free access
 - [ ] Cover letter generator: AI draft grounded in a saved resume, keyword match against the job description, save/edit/delete, copy and Word download.
-- [ ] Free Career Support: freshers only (fresh graduates, first-time job seekers), owner approval on a review screen, 3 months free once per account; owner account made administrator.
-- [ ] Apply ₹99/₹199/₹299/₹599 to everyone; 14-day first trial for other users, approved 90-day fresher access once per account.
+- [ ] Free Career Support: freshers only (fresh graduates, first-time job seekers), owner approval on a review screen, 3 months free once per account; approval account soulvest1111@gmail.com — permission blocked until that account signs up.
+- [ ] Apply ₹99/₹199/₹299/₹499 to everyone; 14-day first trial for other users, approved 90-day fresher access once per account.
 
 - [ ] Connect Razorpay and test all four durations — blocked: owner has no test keys yet; no simulated payments.
+
+- [ ] Assign fresher-approval permission to soulvest1111@gmail.com after its verified SoulSkill account exists.

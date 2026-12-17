@@ -249,6 +249,33 @@ export type Database = {
           },
         ]
       }
+      career_trials: {
+        Row: {
+          expires_at: string
+          starts_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at?: string
+          starts_at?: string
+          user_id: string
+        }
+        Update: {
+          expires_at?: string
+          starts_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "career_trials_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       community_entries: {
         Row: {
           body: string
@@ -843,6 +870,10 @@ export type Database = {
       start_career_journey: {
         Args: { journey_start: string; journey_title: string; task_rows: Json }
         Returns: string
+      }
+      start_career_trial: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       withdraw_eligibility: {
         Args: Record<PropertyKey, never>
