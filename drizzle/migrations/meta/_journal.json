@@ -85,6 +85,20 @@
       "when": 1797525578077,
       "tag": "0011_harden_roles_access_and_resume_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797526439705,
+      "tag": "0012_cover_letters_and_eligibility_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797526503619,
+      "tag": "0013_cover_letters",
+      "breakpoints": true
     }
   ]
 }

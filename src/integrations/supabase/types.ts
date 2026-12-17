@@ -288,6 +288,61 @@ export type Database = {
           },
         ]
       }
+      cover_letters: {
+        Row: {
+          body: string
+          company: string
+          created_at: string
+          id: string
+          job_description: string
+          resume_id: string | null
+          role: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          company?: string
+          created_at?: string
+          id?: string
+          job_description?: string
+          resume_id?: string | null
+          role?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          company?: string
+          created_at?: string
+          id?: string
+          job_description?: string
+          resume_id?: string | null
+          role?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cover_letters_resume_id_fkey"
+            columns: ["resume_id"]
+            isOneToOne: false
+            referencedRelation: "resumes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cover_letters_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       eligibility_declarations: {
         Row: {
           category: string
