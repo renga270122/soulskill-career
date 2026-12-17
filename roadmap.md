@@ -85,3 +85,7 @@
 - [x] Server-side gating: AI tools (50/month fair use), premium templates, multiple resumes; ATS behind upgrade prompt. Tests for prices, access, expiry, signatures.
 - [ ] Live Razorpay checkout, webhook and all four paid durations end-to-end — blocked: Razorpay test keys not yet provided.
 - [ ] Cover letter generation — not built yet (feature does not exist in the app).
+
+# Cover letters and approved free access
+- [ ] Cover letter generator: AI draft grounded in a saved resume, keyword match against the job description, save/edit/delete, copy and Word download.
+- [ ] Free Career Support needs owner approval: pending/approved/declined declarations, admin review screen, owner account made administrator.
