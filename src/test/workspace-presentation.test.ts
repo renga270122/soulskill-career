@@ -3,7 +3,8 @@ import { homeForRoles, careerSignupMetadata } from "@/lib/auth";
 
 describe("Personal career destinations without role mutations", () => {
   it("registers new users exclusively as job seekers", () => {
-    expect(careerSignupMetadata("New Professional")).toEqual({ full_name: "New Professional", account_type: "candidate" });
+    expect(careerSignupMetadata("New Professional")).toEqual({ full_name: "New Professional", account_type: "candidate", marketing_opt_in: false });
+    expect(careerSignupMetadata("New Professional", true)).toEqual({ full_name: "New Professional", account_type: "candidate", marketing_opt_in: true });
   });
   it("opens the candidate workspace for job seekers", () => {
     expect(homeForRoles(["candidate"])).toBe("/candidate");

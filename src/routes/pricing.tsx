@@ -4,19 +4,25 @@ import { Brand } from "@/components/Brand";
 import { Button } from "@/components/ui/button";
 import { PublicFooter } from "@/components/PublicPages";
 import { BASIC_FEATURES, FeatureList, FULL_FEATURES, PlanCards } from "@/components/PlanCards";
-import { plansQuery } from "@/lib/billing-queries";
+import { earlyAccessQuery, plansQuery } from "@/lib/billing-queries";
 import { AI_MONTHLY_LIMIT } from "@/lib/pricing";
 import { pageMeta } from "@/lib/page-meta";
 
 export const Route = createFileRoute("/pricing")({
   staticData: { sitemap: true },
-  head: () => pageMeta("Pricing", "Approved freshers receive three months free; other users can start a 14-day trial. Premium ₹99, ₹199, ₹299 or ₹499, no auto-renewal."),
-  loader: ({ context }) => context.queryClient.ensureQueryData(plansQuery),
+  loader: async ({ context }) => {
+    const [, launch] = await Promise.all([context.queryClient.ensureQueryData(plansQuery), context.queryClient.ensureQueryData(earlyAccessQuery)]);
+    return { earlyAccess: launch.earlyAccess };
+  },
+  head: ({ loaderData }) => pageMeta("Pricing", loaderData?.earlyAccess ? "Every SoulSkill feature is free for all members during early access. Planned Premium later: ₹99, ₹199, ₹299 or ₹499, one-time, no auto-renewal." : "Approved freshers receive three months free; other users can start a 14-day trial. Premium ₹99, ₹199, ₹299 or ₹499, no auto-renewal."),
+  errorComponent: () => <p role="alert" className="p-6">Pricing could not load. Please refresh.</p>,
+  notFoundComponent: () => <p className="p-6">Page not found.</p>,
   component: PricingPage,
 });
 
 function PricingPage() {
   const { data: plans } = useSuspenseQuery(plansQuery);
+  const early = useSuspenseQuery(earlyAccessQuery).data.earlyAccess;
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="border-b border-border"><div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6"><Brand /><Button asChild variant="ink"><Link to="/auth">Sign in</Link></Button></div></header>
@@ -26,6 +32,15 @@ function PricingPage() {
           <h1 className="mt-4 font-display text-4xl text-foreground md:text-6xl">Your Career Shouldn't Be Limited by Your Wallet.</h1>
           <p className="mt-6 text-lg leading-relaxed text-muted-foreground">Whether you're starting your first job or rebuilding after a layoff, SoulSkill is here to support your journey.</p>
         </section>
+
+        {early && <section className="rounded-2xl border border-primary bg-card p-8 shadow-sm">
+          <p className="text-xs font-semibold uppercase text-primary">Early access</p>
+          <h2 className="mt-2 font-display text-3xl text-foreground">Everything is free for every member right now.</h2>
+          <p className="mt-3 max-w-3xl text-muted-foreground">All resume templates, AI resume help, ATS keyword match, cover letters and career coaching are open to everyone while we improve SoulSkill with your feedback. No card, no payment and no automatic charges. AI tools include {AI_MONTHLY_LIMIT} actions per month to keep costs fair.</p>
+          <div className="mt-6 flex flex-wrap gap-3"><Button asChild><Link to="/auth">Start free</Link></Button><Button asChild variant="outline"><Link to="/feedback">Share feedback</Link></Button></div>
+        </section>}
+
+        {early && <div><h2 className="font-display text-3xl text-foreground">Planned for after early access</h2><p className="mt-2 text-muted-foreground">Paid plans are not active yet. This is what we intend to offer later; nothing below is charged today.</p></div>}
 
         <section className="grid gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-primary bg-card p-6 shadow-sm">
@@ -46,9 +61,9 @@ function PricingPage() {
         </section>
 
         <section>
-          <h2 className="font-display text-3xl text-foreground">Premium durations</h2>
-          <p className="mt-2 text-muted-foreground">₹99 for 30 days, ₹199 for 90 days, ₹299 for 180 days or ₹499 for 365 days — the same prices for everyone. No recurring charges or automatic deductions. Payments are not set up yet.</p>
-          <div className="mt-8"><PlanCards plans={plans} action={() => <Button asChild className="w-full"><Link to="/auth">Get started</Link></Button>} /></div>
+          <h2 className="font-display text-3xl text-foreground">{early ? "Planned Premium durations" : "Premium durations"}</h2>
+          <p className="mt-2 text-muted-foreground">₹99 for 30 days, ₹199 for 90 days, ₹299 for 180 days or ₹499 for 365 days — the same prices for everyone. No recurring charges or automatic deductions. {early ? "Nothing is charged during early access." : "Payments are not set up yet."}</p>
+          <div className="mt-8"><PlanCards plans={plans} {...(early ? {} : { action: () => <Button asChild className="w-full"><Link to="/auth">Get started</Link></Button> })} /></div>
         </section>
 
         <section className="grid gap-6 md:grid-cols-3">

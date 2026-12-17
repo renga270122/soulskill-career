@@ -56,6 +56,13 @@ describe("multipage layout", () => {
     expect(lastLine?.text).toBe(`Page 1 of ${a4.pages.length}`);
     for (const p of a4.pages) for (const l of p.lines) expect(l.y).toBeLessThan(a4.height - 20);
   }, 30000);
+  it("fills each page instead of pushing long entries to the next one", async () => {
+    for (const template of ["classic", "creative"] as const) {
+      const result = await buildResume(content, template, defaultPresentation());
+      const body = (p: typeof result.pages[number]) => p.lines.filter(l => !l.text.startsWith("Page "));
+      for (const p of result.pages.slice(0, -1)) expect(Math.max(...body(p).map(l => l.y))).toBeGreaterThan(result.height * 0.65);
+    }
+  }, 30000);
   it("keeps entries together and uses US Letter dimensions", async () => {
     const letter = await buildResume(content, "corporate", { ...defaultPresentation(), pageSize: "letter" });
     expect(letter.width).toBe(612);

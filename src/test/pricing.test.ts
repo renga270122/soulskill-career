@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createHmac } from "node:crypto";
-import { canDeclareEligibility, designNeedsFullAccess, effectiveMonthlyPaise, expiryFrom, resolveAccess, savingsVsMonthly, renewalDue } from "@/lib/pricing";
+import { fullAccess, canDeclareEligibility, designNeedsFullAccess, effectiveMonthlyPaise, expiryFrom, resolveAccess, savingsVsMonthly, renewalDue } from "@/lib/pricing";
 import { verifyHmac } from "@/lib/razorpay.server";
 
 const monthly = { price_paise: 9900, duration_days: 30 };
@@ -21,6 +21,15 @@ describe("premium durations", () => {
 
 describe("access categories", () => {
   const now = new Date("2026-06-01T00:00:00Z");
+  it("early access gives every member full access without replacing paid, approved or trial periods", () => {
+    expect(resolveAccess({ entitlements: [], earlyAccess: true })).toBe("EARLY_ACCESS");
+    expect(fullAccess("EARLY_ACCESS")).toBe(true);
+    expect(resolveAccess({ entitlements: [] })).toBe("BASIC_FREE");
+    expect(fullAccess("BASIC_FREE")).toBe(false);
+    const now = new Date("2026-12-17T00:00:00Z");
+    expect(resolveAccess({ entitlements: [{ starts_at: "2026-12-01T00:00:00Z", expires_at: "2026-12-31T00:00:00Z" }], earlyAccess: true }, now)).toBe("PREMIUM_PAID");
+    expect(resolveAccess({ trial: { starts_at: "2026-12-10T00:00:00Z", expires_at: "2026-12-24T00:00:00Z" }, entitlements: [], earlyAccess: true }, now)).toBe("TRIAL_FREE");
+  });
   it("active paid entitlement is PREMIUM_PAID", () => expect(resolveAccess({ entitlements: [{ starts_at: "2026-05-01T00:00:00Z", expires_at: "2026-06-30T00:00:00Z" }] }, now)).toBe("PREMIUM_PAID"));
   it("expired paid entitlement reverts to basic", () => expect(resolveAccess({ entitlements: [{ starts_at: "2026-04-01T00:00:00Z", expires_at: "2026-05-01T00:00:00Z" }] }, now)).toBe("BASIC_FREE"));
   it("approved fresher declaration is ELIGIBLE_FREE", () => expect(resolveAccess({ eligibility: { declared: true, category: "fresh_graduate", status: "approved", expires_at: "2026-11-01T00:00:00Z" }, entitlements: [] }, now)).toBe("ELIGIBLE_FREE"));

@@ -1,6 +1,6 @@
 // Shared, browser-safe pricing and access rules. The database remains the source of prices and entitlements.
 export type Plan = { id: string; name: string; price_paise: number; duration_days: number; badge: string | null; sort_order: number };
-export type AccessCategory = "ELIGIBLE_FREE" | "PREMIUM_PAID" | "TRIAL_FREE" | "BASIC_FREE";
+export type AccessCategory = "ELIGIBLE_FREE" | "PREMIUM_PAID" | "TRIAL_FREE" | "EARLY_ACCESS" | "BASIC_FREE";
 export const AI_MONTHLY_LIMIT = 50;
 export const ELIGIBILITY_DAYS = 90;
 export const TRIAL_DAYS = 14;
@@ -26,11 +26,12 @@ export function savingsVsMonthly(p: Pick<Plan, "price_paise" | "duration_days">,
 export function expiryFrom(start: Date, durationDays: number) {
   return new Date(start.getTime() + durationDays * 86_400_000);
 }
-export function resolveAccess(input: { eligibility?: { declared: boolean; category: string; status: string; expires_at: string } | null; trial?: { starts_at: string; expires_at: string } | null; entitlements: { starts_at: string; expires_at: string }[] }, now = new Date()): AccessCategory {
+export function resolveAccess(input: { eligibility?: { declared: boolean; category: string; status: string; expires_at: string } | null; trial?: { starts_at: string; expires_at: string } | null; entitlements: { starts_at: string; expires_at: string }[]; earlyAccess?: boolean }, now = new Date()): AccessCategory {
   if (input.entitlements.some(e => new Date(e.starts_at) <= now && new Date(e.expires_at) > now)) return "PREMIUM_PAID";
   if (input.eligibility?.declared && input.eligibility.status === "approved" && ELIGIBILITY_CATEGORIES.some(c => c.id === input.eligibility?.category) && new Date(input.eligibility.expires_at) > now) return "ELIGIBLE_FREE";
   if (input.trial && new Date(input.trial.starts_at) <= now && new Date(input.trial.expires_at) > now) return "TRIAL_FREE";
-  return "BASIC_FREE";
+  // Early access opens every feature to all members; it never replaces a paid, approved or trial period.
+  return input.earlyAccess ? "EARLY_ACCESS" : "BASIC_FREE";
 }
 export const fullAccess = (c: AccessCategory) => c !== "BASIC_FREE";
 export function canDeclareEligibility(eligibility: { declared: boolean; status: string; free_used: boolean; expires_at: string } | null, now = new Date()) {

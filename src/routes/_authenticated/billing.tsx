@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/billing")({
 });
 
 const fmt = (d?: string | null) => d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
-const label = { ELIGIBLE_FREE: "Career Support (approved, free)", PREMIUM_PAID: "Premium (paid)", TRIAL_FREE: "14-day trial (free)", BASIC_FREE: "Basic (free)" } as const;
+const label = { ELIGIBLE_FREE: "Career Support (approved, free)", PREMIUM_PAID: "Premium (paid)", TRIAL_FREE: "14-day trial (free)", EARLY_ACCESS: "Early access (free for everyone)", BASIC_FREE: "Basic (free)" } as const;
 
 declare global { interface Window { Razorpay?: new (o: Record<string, unknown>) => { open: () => void; on: (e: string, cb: () => void) => void } } }
 function loadRazorpay() {
@@ -93,6 +93,12 @@ function BillingPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8">
       <PageHeader eyebrow="Account" title="Plans & billing" />
+      {access.earlyAccess && <div className="rounded-2xl border border-primary bg-card p-6">
+        <h2 className="font-display text-2xl text-foreground">Early access: everything is free</h2>
+        <p className="mt-2 max-w-3xl text-sm text-muted-foreground">Every SoulSkill feature is open to all members right now — all resume templates, AI tools, ATS keyword match and cover letters — while we improve SoulSkill with your feedback. No payment or card is needed, and nothing is charged. Paid plans will be introduced later; your saved work always stays.</p>
+        <p className="mt-2 text-sm text-muted-foreground">To keep costs fair for everyone, AI tools include {access.aiLimit} actions per month.</p>
+        <Button asChild className="mt-4"><Link to="/feedback">Share feedback</Link></Button>
+      </div>}
       {access.category === "ELIGIBLE_FREE" && <p className="rounded-2xl border border-primary bg-card p-5 font-display text-lg text-foreground">Your SoulSkill Career Support access is active. Keep building your future.</p>}
       <Panel title="Your access">
         <dl className="grid gap-4 text-sm sm:grid-cols-3">
@@ -107,7 +113,7 @@ function BillingPage() {
         {access.category === "BASIC_FREE" && latestExpiry && <p className="mt-4 text-sm text-muted-foreground">Your Premium access ended on {fmt(latestExpiry)}. All your resumes and applications are still saved.</p>}
       </Panel>
 
-      <Panel title="14-day free trial">
+      {!access.earlyAccess && <><Panel title="14-day free trial">
         <p className="text-sm text-muted-foreground">Other users can start one 14-day trial. Approved freshers receive their separate 90-day Career Support period. No automatic charges; your saved work stays after expiry.</p>
         {access.category === "TRIAL_FREE" ? <p className="mt-3 text-sm">Your trial is active until {fmt(access.trial?.expires_at)}.</p> : access.trial ? <p className="mt-3 text-sm">Your one-time trial ends on {fmt(access.trial.expires_at)} and cannot be restarted.</p> : access.trialAvailable ? <Button className="mt-4" disabled={trialMutation.isPending} onClick={() => trialMutation.mutate()}>{trialMutation.isPending ? "Starting trial…" : "Start my 14-day trial"}</Button> : <p className="mt-3 text-sm">A new trial is not available for this account.</p>}
       </Panel>
@@ -128,7 +134,7 @@ function BillingPage() {
           <Label className="flex items-start gap-2 text-sm font-normal"><Checkbox checked={agreed} onCheckedChange={v => setAgreed(v === true)} className="mt-0.5" />I confirm I am a fresh graduate or first-time job seeker, not an experienced professional, and my resume reflects my experience accurately.</Label>
           <Button disabled={!category || !agreed || busy === "declare"} onClick={submitDeclaration}>{eligActive ? "Update my category" : canRestore ? "Restore my declaration" : "Request free Career Support"}</Button>
         </div>}
-      </Panel>
+      </Panel></>}
 
       {reviews.data?.isAdmin && <Panel title="Career Support approvals">
         <p className="mb-4 text-sm text-muted-foreground">Check each declaration before approving 90 days of free access. Approving a request does not automatically validate resume experience.</p>
@@ -139,11 +145,11 @@ function BillingPage() {
         </div>)}</div>}
       </Panel>}
 
-      <section className="space-y-4">
+      {!access.earlyAccess && <section className="space-y-4">
         <h2 className="font-display text-2xl text-foreground">{access.category === "PREMIUM_PAID" ? "Renewal options" : "Premium plans"}</h2>
         <p className="text-sm text-muted-foreground">The same prices apply to everyone. Payments are not set up yet. Once available, each purchase will be one-time, with no recurring charges or automatic deductions.{access.category === "ELIGIBLE_FREE" && " You already have full access free — Premium is optional."}</p>
         <PlanCards plans={plans} startFrom={renewFrom} action={() => <Button className="w-full" disabled>Payments not set up yet</Button>} />
-      </section>
+      </section>}
 
       <Panel title="Payment history">
         {access.payments.length === 0 ? <p className="text-sm text-muted-foreground">No payments yet.</p> : (

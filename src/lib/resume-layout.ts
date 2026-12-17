@@ -45,20 +45,23 @@ const configs: Record<ResumeTemplate, TemplateConfig> = {
   columns: { margin: 44, nameSize: 27, nameAccent: true, centerHeader: false, heading: upper, headingSize: 11, headingRule: true, bodySize: 10.5, headerGap: 14, twoColumn: true, headerStyle: "rule", pageShapes: noShapes },
 };
 
-const cachedFonts: Partial<Record<Presentation["font"], string>> = {};
+// One shared download per font, so a gallery of previews fetches and encodes it once.
+const cachedFonts: Partial<Record<Presentation["font"], Promise<string>>> = {};
+async function loadFont(font: Presentation["font"]) {
+  const response = await fetch(({ sans, serif, mono })[font].url); if (!response.ok) throw new Error("Resume font unavailable");
+  const bytes = new Uint8Array(await response.arrayBuffer()); let raw = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) raw += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(raw);
+}
 
 export async function buildResume(content: CareerData, template: ResumeTemplate, presentation = defaultPresentation()) {
   const { jsPDF } = await import("jspdf");
   const pageSize = presentation.pageSize ?? "a4";
   const pdf = new jsPDF({ unit: "pt", format: pageSize });
   const font = presentation.font;
-  let binary = cachedFonts[font];
-  if (!binary) {
-    const response = await fetch(({ sans, serif, mono })[font].url); if (!response.ok) throw new Error("Resume font unavailable");
-    const bytes = new Uint8Array(await response.arrayBuffer()); let raw = "";
-    for (let i = 0; i < bytes.length; i += 0x8000) raw += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    binary = btoa(raw); cachedFonts[font] = binary;
-  }
+  let pending = cachedFonts[font];
+  if (!pending) { pending = loadFont(font); cachedFonts[font] = pending; pending.catch(() => { delete cachedFonts[font]; }); }
+  const binary = await pending;
   pdf.addFileToVFS("ResumeFont.ttf", binary); pdf.addFont("ResumeFont.ttf", "ResumeFont", "normal"); pdf.setFont("ResumeFont");
 
   const cfg = configs[template] ?? configs.classic;
@@ -100,13 +103,13 @@ export async function buildResume(content: CareerData, template: ResumeTemplate,
       const headingH = measure(headingText, cfg.headingSize, available) + (cfg.headingRule ? 6 : 0);
       const first = section.entries[0];
       // Never leave a section heading isolated at the bottom of a page.
-      if (y > margin && y + headingH + (first ? entryHeight(first, available) : 0) > bottom) newPage();
+      if (y > margin && y + headingH + (first ? Math.min(entryHeight(first, available), 60) : 0) > bottom) newPage();
       const headingPage = page, headingY = y;
       write(headingText, cfg.headingSize, true, x, available);
       if (cfg.headingRule) pages[headingPage]?.shapes.push({ kind: "line", x, y: headingY + 5, w: available, h: 0 });
       for (const e of section.entries) {
-        // Keep each entry together when it fits on one page.
-        if (y > margin && y + entryHeight(e, available) > bottom && entryHeight(e, available) < bottom - margin) newPage();
+        // Keep short entries together; long ones flow on so a page is never left half empty.
+        if (y > margin && y + entryHeight(e, available) > bottom && entryHeight(e, available) < (bottom - margin) * 0.3) newPage();
         if (e.heading) write(e.heading, 11, false, x, available);
         if (e.meta) write(e.meta, 9.5, false, x, available);
         if (e.body) write(e.body, cfg.bodySize, false, x, available);
@@ -124,7 +127,8 @@ export async function buildResume(content: CareerData, template: ResumeTemplate,
     renderSections(sections.filter(s => !["skills", "education", "certifications"].includes(s.key)), mainX, mainW);
     page = 0; y = headerEnd;
     renderSections(sections.filter(s => ["skills", "education", "certifications"].includes(s.key)), sidebarX, sidebarW);
-    pages.forEach((p, i) => p.shapes.unshift({ kind: "rect", x: sidebarX - 12, y: i === 0 ? headerEnd - 4 : margin - 12, w: sidebarW + 24, h: bottom - (i === 0 ? headerEnd - 4 : margin - 12) + 12, tone: "tint" }));
+    const sidebarLast = page;
+    pages.forEach((p, i) => i <= sidebarLast && p.shapes.unshift({ kind: "rect", x: sidebarX - 12, y: i === 0 ? headerEnd - 4 : margin - 12, w: sidebarW + 24, h: bottom - (i === 0 ? headerEnd - 4 : margin - 12) + 12, tone: "tint" }));
   } else renderSections(sections, margin, width - margin * 2);
 
   if (pages.length > 1) pages.forEach((p, i) => p.lines.push({ text: `Page ${i + 1} of ${pages.length}`, x: width / 2, y: height - margin / 2 - 6, size: 7.5, accent: false, center: true }));

@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_settings: {
+        Row: {
+          free_for_all: boolean
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          free_for_all?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          free_for_all?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       ai_usage: {
         Row: {
           month: string
@@ -408,6 +427,36 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "eligibility_declarations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_consents: {
+        Row: {
+          agreed: boolean
+          agreed_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          agreed?: boolean
+          agreed_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          agreed?: boolean
+          agreed_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_consents_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
             referencedRelation: "profiles"

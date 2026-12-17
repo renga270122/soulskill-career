@@ -3,34 +3,46 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { resolveAccess, AI_MONTHLY_LIMIT, type Plan } from "./pricing";
 
-export const getPlans = createServerFn({ method: "GET" }).handler(async () => {
+async function publicClient() {
   const { createClient } = await import("@supabase/supabase-js");
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
   const sb = createClient(process.env["SUPABASE_URL"]!, key, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { fetch: (input, init) => { const h = new Headers(init?.headers); if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization"); h.set("apikey", key); return fetch(input, { ...init, headers: h }); } },
   });
+  return sb;
+}
+export const getPlans = createServerFn({ method: "GET" }).handler(async () => {
+  const sb = await publicClient();
   const { data, error } = await sb.from("premium_plans").select("id,name,price_paise,duration_days,badge,sort_order").eq("active", true).order("sort_order");
   if (error) throw new Error("Plans could not load");
   return data as Plan[];
+});
+/** Whether every member currently has all features free; public so Pricing can say so. */
+export const getEarlyAccess = createServerFn({ method: "GET" }).handler(async () => {
+  const { data, error } = await (await publicClient()).from("access_settings").select("free_for_all").maybeSingle();
+  if (error) throw new Error("Access details could not load");
+  return { earlyAccess: data?.free_for_all === true };
 });
 
 export const getAccess = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { supabase, userId } = context;
   const month = new Date().toISOString().slice(0, 7);
-  const [elig, ents, pays, usage, trial] = await Promise.all([
+  const [elig, ents, pays, usage, trial, settings] = await Promise.all([
     supabase.from("eligibility_declarations").select("category,declared,declared_at,expires_at,status,free_used,reviewed_at").eq("user_id", userId).maybeSingle(),
     supabase.from("premium_entitlements").select("plan_name,starts_at,expires_at").eq("user_id", userId).order("expires_at", { ascending: false }),
     supabase.from("payment_orders").select("id,plan_name,amount_paise,status,created_at,paid_at,razorpay_payment_id").eq("user_id", userId).order("created_at", { ascending: false }).limit(50),
     supabase.from("ai_usage").select("used").eq("user_id", userId).eq("month", month).maybeSingle(),
     supabase.from("career_trials").select("starts_at,expires_at").eq("user_id", userId).maybeSingle(),
+    supabase.from("access_settings").select("free_for_all").maybeSingle(),
   ]);
-  if (elig.error || ents.error || pays.error || usage.error || trial.error) throw new Error("Your plan details could not load");
-  const category = resolveAccess({ eligibility: elig.data, entitlements: ents.data ?? [], trial: trial.data });
+  if (elig.error || ents.error || pays.error || usage.error || trial.error || settings.error) throw new Error("Your plan details could not load");
+  const earlyAccess = settings.data?.free_for_all === true;
+  const category = resolveAccess({ eligibility: elig.data, entitlements: ents.data ?? [], trial: trial.data, earlyAccess });
   const now = new Date();
   const current = (ents.data ?? []).find(e => new Date(e.starts_at) <= now && new Date(e.expires_at) > now) ?? null;
   const latest = ents.data?.[0] ?? null;
-  return { category, eligibility: elig.data, trial: trial.data, trialAvailable: !trial.data && !elig.data?.free_used && !(elig.data?.declared && elig.data.status === "pending") && !ents.data?.length, currentEntitlement: current, latestEntitlement: latest, payments: pays.data ?? [], aiUsed: usage.data?.used ?? 0, aiLimit: AI_MONTHLY_LIMIT };
+  return { category, earlyAccess, eligibility: elig.data, trial: trial.data, trialAvailable: !trial.data && !elig.data?.free_used && !(elig.data?.declared && elig.data.status === "pending") && !ents.data?.length, currentEntitlement: current, latestEntitlement: latest, payments: pays.data ?? [], aiUsed: usage.data?.used ?? 0, aiLimit: AI_MONTHLY_LIMIT };
 });
 
 export const declareEligibility = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
@@ -48,6 +60,10 @@ export const withdrawEligibility = createServerFn({ method: "POST" }).middleware
 });
 
 export const startTrial = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  // During early access everything is already free; never spend a member's one-time trial.
+  const settings = await context.supabase.from("access_settings").select("free_for_all").maybeSingle();
+  if (settings.error) throw new Error("Your access could not be checked. Please try again.");
+  if (settings.data?.free_for_all) throw new Error("Every feature is already free during early access, so a trial is not needed.");
   const { error } = await context.supabase.rpc("start_career_trial");
   if (error) throw new Error("A new trial is not available for this account.");
   return { ok: true };

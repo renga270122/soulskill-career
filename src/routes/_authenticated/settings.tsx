@@ -1,9 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { deleteMyAccount } from "@/lib/account.functions";
+import { getEmailConsent, setEmailConsent } from "@/lib/email-consent.functions";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { PageHeader, Panel } from "@/components/Dash";
 import { Button } from "@/components/ui/button";
 import { pageMeta } from "@/lib/page-meta";
@@ -23,6 +26,14 @@ function SettingsPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const del = useServerFn(deleteMyAccount);
+  const loadConsent = useServerFn(getEmailConsent), saveConsent = useServerFn(setEmailConsent);
+  const consentKey = ["email-consent", user.id];
+  const consent = useQuery({ queryKey: consentKey, queryFn: () => loadConsent() });
+  const changeConsent = useMutation({
+    mutationFn: (agreed: boolean) => saveConsent({ data: { agreed } }),
+    onSuccess: async (result) => { await qc.invalidateQueries({ queryKey: consentKey }); toast.success(result.agreed ? "You will receive SoulSkill update emails" : "Update emails turned off"); },
+    onError: (e) => toast.error(e.message),
+  });
   const remove = useMutation({
     mutationFn: () => del(),
     onSuccess: async () => {
@@ -38,6 +49,14 @@ function SettingsPage() {
     <div className="mx-auto max-w-3xl space-y-8">
       <PageHeader eyebrow="Account" title="Privacy & account" />
       <Panel title="Personal workspace"><p className="break-words text-sm text-muted-foreground">{user.email}</p><p className="mt-3 text-sm text-muted-foreground">Your career details, resumes and personal reflections stay in your personal workspace. You choose when to export and share your documents.</p></Panel>
+      <Panel title="Email preferences">
+        {consent.isPending ? <p role="status" className="text-sm text-muted-foreground">Loading your email preference…</p> : consent.isError ? <p role="alert" className="text-sm text-destructive">Your email preference could not load. Please refresh.</p> : (
+          <div className="flex items-start gap-3">
+            <Switch id="email-updates" checked={consent.data.agreed} disabled={changeConsent.isPending} onCheckedChange={(v) => changeConsent.mutate(v)} />
+            <div><Label htmlFor="email-updates">Email me about SoulSkill updates and offers</Label><p className="mt-1 text-sm text-muted-foreground">Optional. Off unless you choose it. Sign-in and account emails are sent either way.</p></div>
+          </div>
+        )}
+      </Panel>
       <Panel title="Delete account">
         <p className="text-sm text-muted-foreground">
           Permanently deletes your account, profile and all associated data. This cannot be undone.

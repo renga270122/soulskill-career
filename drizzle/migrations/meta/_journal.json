@@ -113,6 +113,27 @@
       "when": 1797527183117,
       "tag": "0015_one_time_career_trial",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797531002269,
+      "tag": "0016_free_early_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797531216049,
+      "tag": "0017_email_consents",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797531241702,
+      "tag": "0018_email_consents_single_read_policy",
+      "breakpoints": true
     }
   ]
 }

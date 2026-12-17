@@ -11,7 +11,7 @@ import { Brand } from "@/components/Brand";
 import { Button } from "@/components/ui/button";
 import { PublicFooter } from "@/components/PublicPages";
 
-type NavItem = { label: string; icon: typeof User; to?: "/candidate" | "/profile" | "/resumes" | "/settings" | "/journey" | "/vision-board" | "/affirmations" | "/journal" | "/action-plan" | "/routine" | "/coach" | "/applications" | "/find-jobs" | "/interview-prep" | "/growth-report" | "/ats-check" | "/billing" };
+type NavItem = { label: string; icon: typeof User; to?: "/candidate" | "/profile" | "/resumes" | "/settings" | "/journey" | "/vision-board" | "/affirmations" | "/journal" | "/action-plan" | "/routine" | "/coach" | "/applications" | "/find-jobs" | "/interview-prep" | "/growth-report" | "/ats-check" | "/billing" | "/feedback" };
 
 const NAV: NavItem[] = [
     { label: "Dashboard", icon: LayoutDashboard, to: "/candidate" },
@@ -29,6 +29,7 @@ const NAV: NavItem[] = [
     { label: "Applications", icon: ListChecks, to: "/applications" },
     { label: "Interview prep", icon: MessagesSquare, to: "/interview-prep" },
     { label: "Growth Report", icon: LayoutDashboard, to: "/growth-report" },
+    { label: "Share feedback", icon: MessagesSquare, to: "/feedback" },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -39,7 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   // Historical non-career roles retain owned document tools, not links to
   // journey features whose existing permissions require the candidate role.
-  const personalTools = new Set(["/candidate", "/profile", "/resumes", "/ats-check"]);
+  const personalTools = new Set(["/candidate", "/profile", "/resumes", "/ats-check", "/feedback"]);
   const navigation = NAV.filter(item => roles.includes("candidate") || (item.to && personalTools.has(item.to)))
     .map(item => item.to === "/candidate" ? { ...item, to: homeForRoles(roles) } : item);
 

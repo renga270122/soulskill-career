@@ -5,8 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type AppRole = "candidate" | "recruiter" | "admin";
 
-export function careerSignupMetadata(fullName: string) {
-  return { full_name: fullName, account_type: "candidate" } as const;
+/** emailUpdates is the person's own optional agreement to update and offer emails; it never affects roles or access. */
+export function careerSignupMetadata(fullName: string, emailUpdates = false) {
+  return { full_name: fullName, account_type: "candidate", marketing_opt_in: emailUpdates } as const;
 }
 
 export function useSession() {

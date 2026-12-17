@@ -19,6 +19,7 @@ function PrivacyPage() {
     <p className="text-sm">Last updated: 11 November 2026</p>
     <section><h2>Information we handle</h2><ul>
       <li>Account and sign-in information, including your email, name and account information.</li>
+      <li>Whether you chose to receive emails about SoulSkill updates and offers. This is optional, off by default, and you can change it in Privacy &amp; account.</li>
       <li>Career information you provide: profiles, employment history, education, skills, uploaded documents and saved resumes.</li>
       <li>Your career goals, vision-board content, affirmations, journals, reflections, routines and action plans.</li>
       <li>Job-search preferences, saved searches, search history and application-tracking information.</li>

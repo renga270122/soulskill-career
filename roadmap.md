@@ -3,7 +3,7 @@
 - [x] Update public information and career copy; verify candidate-only registration payload without creating a test account, signed-in career tools and desktop/mobile navigation. Real Google/email sign-in and historical non-career account end-to-end checks not exercised; existing auth preserved, routing rules tested.
 
 # Premium International Resume Studio redesign (uploaded spec)
-- [ ] Create distinct ATS Professional and Visual Professional collections, real-content thumbnails, editorial headers and sidebar designs; verify pagination, preview/PDF parity and desktop/mobile selection.
+- [x] ATS Professional (8) and Visual Professional (4) collections with filter, thumbnails from the member's own content, statement headers and tinted sidebars; long entries flow across pages. 94 tests pass; gallery, previews, Creative PDF and Word download checked signed in, phone layout without overflow. External ATS parsing not exercised.
 - [x] Refine existing templates with larger readable typography, elegant section rules and clearer premium gallery guidance; 83 tests pass including standard headings, unchanged facts and single-column reading order. Corporate desktop and Executive phone previews verified. External ATS compatibility and newly downloaded exports were not exercised.
 - [x] Audit existing resume builder: routes, data model, templates, PDF/DOCX export, ATS, AI integrations.
 - [x] Eight spec templates (Classic, Modern, Executive, Tech Professional, Innovator, Corporate, Creative, Graduate) with distinct layout configs; four legacy designs preserved. Database constraint widened for the two new keys.
@@ -86,11 +86,12 @@
 - [x] Premium ₹99/₹199/₹299/₹499 plans from the database, savings/expiry display, Popular/Best Value; prices verified in public pricing and signed-in billing.
 - [x] Server-side gating: AI tools (50/month fair use), premium templates, multiple resumes; ATS behind upgrade prompt. Tests for prices, access, expiry, signatures.
 - [ ] Razorpay Standard Checkout: complete existing order creation, checkout modal, verified activation and webhook; verify ₹99/₹199/₹299/₹499 durations — blocked: secure Razorpay connection was declined; exposed credentials must be regenerated and entered securely. Latest request is test payments, superseding live setup.
-- [ ] Cover letter generation — not built yet (feature does not exist in the app).
+- [x] Cover letter generation built (see Cover letters section).
 
 # Cover letters and approved free access
-- [ ] Add profession-agnostic industry and target-country settings with source-backed UK guidance and an honest international fallback; use context in AI suggestions, without claiming universal regulatory compliance.
-- [ ] Cover letter generator: AI draft grounded in a saved resume, keyword match against the job description, save/edit/delete, copy and Word download.
+- [x] Any industry and target country per resume; India and UK guidance with named sources, explicit unverified fallback elsewhere; context passed to AI suggestions as wording context only. Saved across reload in the walkthrough.
+- [x] India guidance from Naukri's career guide and the National Career Service CV builder, labelled as published advice, not an official standard.
+- [x] Cover letter studio in Resume Studio: AI selects facts from the saved resume, letter assembled from those exact facts, keyword coverage, edit, save, reopen, copy, Word download, delete; verified end to end with a temporary member. Wording is plain; richer phrasing is a possible follow-up.
 - [ ] Free Career Support: freshers only (fresh graduates, first-time job seekers), owner approval on a review screen, 3 months free once per account; approval account soulvest1111@gmail.com — permission blocked until that account signs up.
 - [x] Apply ₹99/₹199/₹299/₹499 to everyone; explicit one-time 14-day trial and approved fresher access reflected in billing and secure access checks. 82 tests pass; desktop/mobile price and warning checks pass.
 - [ ] Verify trial activation and owner approval end-to-end — no real account access changed for testing; owner approval account has not signed up.
@@ -100,3 +101,14 @@
 - [ ] Assign fresher-approval permission to soulvest1111@gmail.com after its verified SoulSkill account exists.
 
 - [x] Warn experienced users not to claim fresher access on pricing and billing; declaration confirmation states the resume must reflect experience accurately. No automatic detection claim.
+
+# Pre-LinkedIn launch check (requested 2026-12-17)
+- [x] End-to-end walkthrough with temporary members: public pages, sign-in redirect, profile, resume, templates, PDF/Word, ATS match, cover letter, billing, other tools, phone widths — all passed. Not exercised: real Google sign-in, real email sign-up with confirmation email, feedback submission, AI coach answer, resume upload.
+- [x] Share feedback in the workspace menu and on Pricing and Plans & billing; phone menu link verified. No alert is sent to the owner when feedback arrives.
+- [ ] Razorpay payment testing — deferred by the owner on 2026-12-17 until after the free early-access period; needs the Razorpay connection.
+- [x] Free early access for every signed-in member via one switch in the access check; 50 AI actions/month kept; payment, trial and request prompts replaced by an early-access notice. Verified on the owner account and a brand-new member.
+- [x] Optional email tick box at sign-up (unticked by default) and a switch in Privacy & account, stored with its date; switch verified. Saving the choice from a real email sign-up was not exercised.
+- [ ] Premium reminder emails to members who agreed (for later, when paid plans start): needs a marketing email service; not sendable through the built-in app emails.
+
+# Motivational visual redesign (requested 2026-12-17)
+- [ ] Redesign the home page with striking motivational visuals about job search and growth; show affirmations beside the resume while preparing it in Resume Studio. Original imagery and wording only; no outcome guarantees. Scope beyond home page and Resume Studio waits on the owner's answer.

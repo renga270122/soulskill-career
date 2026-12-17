@@ -6,6 +6,7 @@ import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Brand } from "@/components/Brand";
 import { PublicFooter } from "@/components/PublicPages";
 import { createSignInHandoff } from "@/lib/sign-in-flow";
@@ -43,6 +44,7 @@ function AuthPage() {
   const [mode, setMode] = useState<"signin" | "signup">(search.mode ?? "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [emailUpdates, setEmailUpdates] = useState(false);
   const [fullName, setFullName] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -71,7 +73,7 @@ function AuthPage() {
           password,
           options: {
             emailRedirectTo: window.location.origin + "/app",
-            data: careerSignupMetadata(fullName),
+            data: careerSignupMetadata(fullName, emailUpdates),
           },
         });
         if (error) throw error;
@@ -140,7 +142,7 @@ function AuthPage() {
                   <GoogleLogo /> Continue with Google
                 </Button>
                 {mode === "signup" && (
-                  <p className="text-xs text-muted-foreground">Social sign-up creates a professional account.</p>
+                  <p className="text-xs text-muted-foreground">Social sign-up creates a professional account. Choose update emails later in Privacy &amp; account.</p>
                 )}
               </div>
 
@@ -163,6 +165,12 @@ function AuthPage() {
                   <Label htmlFor="password">Password</Label>
                   <Input id="password" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
                 </div>
+                {mode === "signup" && (
+                  <div className="flex items-start gap-2">
+                    <Checkbox id="email-updates" className="mt-0.5" checked={emailUpdates} onCheckedChange={(v) => setEmailUpdates(v === true)} />
+                    <Label htmlFor="email-updates" className="text-sm font-normal leading-snug text-muted-foreground">Email me about SoulSkill updates and offers (optional). You can change this any time in Privacy &amp; account.</Label>
+                  </div>
+                )}
                 <Button type="submit" variant="ink" className="h-10 w-full" disabled={busy || googleBusy}>
                   {busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
                 </Button>

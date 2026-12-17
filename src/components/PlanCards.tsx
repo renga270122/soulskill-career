@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { effectiveMonthlyPaise, expiryFrom, rupees, savingsVsMonthly, type Plan } from "@/lib/pricing";
 
-export const FULL_FEATURES = ["All eight premium resume templates", "AI resume creation and improvement", "ATS keyword analysis", "Job-specific resume tailoring", "Multiple resume versions", "Job discovery and application tracking", "Interview preparation and AI career coach", "Skill-gap and career guidance"];
+export const FULL_FEATURES = ["ATS Professional and Visual Professional resume templates", "AI resume creation and improvement", "Cover letters grounded in your resume", "ATS keyword analysis", "Job-specific resume tailoring", "Multiple resume versions", "Job discovery and application tracking", "Interview preparation and AI career coach", "Skill-gap and career guidance"];
 export const BASIC_FEATURES = ["Classic and Modern templates", "One resume with PDF and Word export", "Career profile", "Job discovery and application tracking", "Vision board, journal and action plan"];
 
 export function PlanCards({ plans, startFrom = new Date(), action }: { plans: Plan[]; startFrom?: Date; action?: (plan: Plan) => ReactNode }) {
