@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -9,9 +9,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { PlanCards } from "@/components/PlanCards";
-import { confirmCheckout, declareEligibility, startCheckout, withdrawEligibility } from "@/lib/billing.functions";
+import { confirmCheckout, declareEligibility, getEligibilityReviews, reviewEligibility, startCheckout, startTrial, withdrawEligibility } from "@/lib/billing.functions";
 import { plansQuery, useAccess } from "@/lib/billing-queries";
-import { ELIGIBILITY_CATEGORIES, renewalDue, rupees, type EligibilityCategory, type Plan } from "@/lib/pricing";
+import { canDeclareEligibility, ELIGIBILITY_CATEGORIES, renewalDue, rupees, type EligibilityCategory, type Plan } from "@/lib/pricing";
 import { pageMeta } from "@/lib/page-meta";
 
 export const Route = createFileRoute("/_authenticated/billing")({
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/billing")({
 });
 
 const fmt = (d?: string | null) => d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
-const label = { ELIGIBLE_FREE: "Career Support (eligible, free)", PREMIUM_PAID: "Premium (paid)", BASIC_FREE: "Basic (free)" } as const;
+const label = { ELIGIBLE_FREE: "Career Support (approved, free)", PREMIUM_PAID: "Premium (paid)", TRIAL_FREE: "14-day trial (free)", BASIC_FREE: "Basic (free)" } as const;
 
 declare global { interface Window { Razorpay?: new (o: Record<string, unknown>) => { open: () => void; on: (e: string, cb: () => void) => void } } }
 function loadRazorpay() {
@@ -41,6 +41,11 @@ function BillingPage() {
   const { data: plans = [] } = useQuery(plansQuery);
   const declare = useServerFn(declareEligibility), withdraw = useServerFn(withdrawEligibility);
   const start = useServerFn(startCheckout), confirm = useServerFn(confirmCheckout);
+  const trialFn = useServerFn(startTrial);
+  const reviewsFn = useServerFn(getEligibilityReviews), reviewFn = useServerFn(reviewEligibility);
+  const reviews = useQuery({ queryKey: ["eligibility-reviews", user.id], queryFn: () => reviewsFn() });
+  const trialMutation = useMutation({ mutationFn: () => trialFn(), onSuccess: async () => { toast.success("Your 14-day trial is active."); await qc.invalidateQueries({ queryKey: ["access", user.id] }); }, onError: e => toast.error(e.message) });
+  const reviewMutation = useMutation({ mutationFn: (data: { userId: string; approve: boolean }) => reviewFn({ data }), onSuccess: async () => { toast.success("Request reviewed."); await Promise.all([qc.invalidateQueries({ queryKey: ["eligibility-reviews"] }), qc.invalidateQueries({ queryKey: ["access"] })]); }, onError: e => toast.error(e.message) });
   const [category, setCategory] = useState<EligibilityCategory | "">("");
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -49,14 +54,17 @@ function BillingPage() {
   if (isLoading) return <p role="status">Loading your plan…</p>;
   if (error || !access) return <p role="alert">Your plan details couldn't load. Please refresh.</p>;
   const elig = access.eligibility;
-  const eligActive = access.category === "ELIGIBLE_FREE" || (elig?.declared && new Date(elig.expires_at) > new Date());
+  const eligActive = access.category === "ELIGIBLE_FREE";
+  const eligPending = elig?.declared && elig.status === "pending";
+  const canDeclare = canDeclareEligibility(elig);
+  const canRestore = !elig?.declared && elig?.status === "approved" && canDeclare;
   const latestExpiry = access.latestEntitlement?.expires_at ?? null;
   const renewFrom = latestExpiry && new Date(latestExpiry) > new Date() ? new Date(latestExpiry) : new Date();
 
   async function submitDeclaration() {
     if (!category || !agreed) return;
     setBusy("declare");
-    try { await declare({ data: { category, confirmed: true } }); toast.success("Career Support access is active."); await refresh(); }
+    try { await declare({ data: { category, confirmed: true } }); toast.success(eligActive || canRestore ? "Your declaration was updated. The original expiry is unchanged." : "Request submitted. Free access begins only after approval."); await refresh(); }
     catch (e) { toast.error(e instanceof Error ? e.message : "Could not save"); }
     finally { setBusy(null); }
   }
@@ -90,36 +98,51 @@ function BillingPage() {
         <dl className="grid gap-4 text-sm sm:grid-cols-3">
           <div><dt className="text-muted-foreground">Access category</dt><dd className="font-medium text-foreground">{access.category}</dd></div>
           <div><dt className="text-muted-foreground">Current plan</dt><dd className="font-medium text-foreground">{access.category === "PREMIUM_PAID" ? `Premium · ${access.currentEntitlement?.plan_name}` : label[access.category]}</dd></div>
-          <div><dt className="text-muted-foreground">Payment status</dt><dd className="font-medium text-foreground">{access.category === "PREMIUM_PAID" ? "Paid" : access.category === "ELIGIBLE_FREE" ? "No payment needed" : "No active payment"}</dd></div>
-          <div><dt className="text-muted-foreground">Start date</dt><dd className="text-foreground">{fmt(access.category === "PREMIUM_PAID" ? access.currentEntitlement?.starts_at : access.category === "ELIGIBLE_FREE" ? elig?.declared_at : null)}</dd></div>
-          <div><dt className="text-muted-foreground">Expiry date</dt><dd className="text-foreground">{fmt(access.category === "PREMIUM_PAID" ? latestExpiry : access.category === "ELIGIBLE_FREE" ? elig?.expires_at : null)}</dd></div>
+          <div><dt className="text-muted-foreground">Payment status</dt><dd className="font-medium text-foreground">{access.category === "PREMIUM_PAID" ? "Paid" : access.category !== "BASIC_FREE" ? "No payment needed" : "No active payment"}</dd></div>
+          <div><dt className="text-muted-foreground">Start date</dt><dd className="text-foreground">{fmt(access.category === "PREMIUM_PAID" ? access.currentEntitlement?.starts_at : access.category === "ELIGIBLE_FREE" ? elig?.reviewed_at : access.category === "TRIAL_FREE" ? access.trial?.starts_at : null)}</dd></div>
+          <div><dt className="text-muted-foreground">Expiry date</dt><dd className="text-foreground">{fmt(access.category === "PREMIUM_PAID" ? latestExpiry : access.category === "ELIGIBLE_FREE" ? elig?.expires_at : access.category === "TRIAL_FREE" ? access.trial?.expires_at : null)}</dd></div>
           <div><dt className="text-muted-foreground">AI actions this month</dt><dd className="text-foreground">{access.category === "BASIC_FREE" ? "Not included" : `${access.aiUsed} of ${access.aiLimit}`}</dd></div>
         </dl>
         {access.category === "PREMIUM_PAID" && renewalDue(latestExpiry) && <p className="mt-4 text-sm text-primary">Your Premium access ends soon. Renew below — new time is added after your current expiry. Nothing renews automatically.</p>}
         {access.category === "BASIC_FREE" && latestExpiry && <p className="mt-4 text-sm text-muted-foreground">Your Premium access ended on {fmt(latestExpiry)}. All your resumes and applications are still saved.</p>}
       </Panel>
 
+      <Panel title="14-day free trial">
+        <p className="text-sm text-muted-foreground">Other users can start one 14-day trial. Approved freshers receive their separate 90-day Career Support period. No automatic charges; your saved work stays after expiry.</p>
+        {access.category === "TRIAL_FREE" ? <p className="mt-3 text-sm">Your trial is active until {fmt(access.trial?.expires_at)}.</p> : access.trial ? <p className="mt-3 text-sm">Your one-time trial ends on {fmt(access.trial.expires_at)} and cannot be restarted.</p> : access.trialAvailable ? <Button className="mt-4" disabled={trialMutation.isPending} onClick={() => trialMutation.mutate()}>{trialMutation.isPending ? "Starting trial…" : "Start my 14-day trial"}</Button> : <p className="mt-3 text-sm">A new trial is not available for this account.</p>}
+      </Panel>
+
       <Panel title="Career Support eligibility">
         {eligActive && elig ? (
           <div className="space-y-3 text-sm">
             <p>You declared: <strong>{ELIGIBILITY_CATEGORIES.find(c => c.id === elig.category)?.label}</strong> on {fmt(elig.declared_at)}. Free access runs until {fmt(elig.expires_at)}.</p>
-            <p className="text-muted-foreground">Made a mistake? Choose a different category below to correct it, or withdraw your declaration.</p>
-            <Button variant="outline" size="sm" disabled={busy === "withdraw"} onClick={async () => { setBusy("withdraw"); try { await withdraw(); toast.success("Declaration withdrawn"); await refresh(); } finally { setBusy(null); } }}>Withdraw declaration</Button>
+            <p className="text-muted-foreground">Made a mistake? Correct your category below or withdraw your declaration. This does not restart your one-time free period.</p>
           </div>
-        ) : <p className="text-sm text-muted-foreground">Fresh graduates, first-time job seekers and people affected by layoffs get full access free for 6 months. No documents needed — just a self-declaration. We store only your category and the date you declared.</p>}
-        <div className="mt-5 space-y-4">
-          <RadioGroup value={category} onValueChange={v => setCategory(v as EligibilityCategory)} className="grid gap-2 sm:grid-cols-3">
+        ) : eligPending ? <p role="status" className="text-sm">Your Career Support request is awaiting owner approval. Submitting a declaration does not activate free access.</p> : canRestore ? <p className="text-sm">Your declaration was withdrawn. Restore it below to use the remainder of your approved period, ending {fmt(elig?.expires_at)}. The expiry will not change.</p> : elig?.free_used ? <p className="text-sm">Your one-time Career Support period has been used. Choose Premium to continue full access.</p> : <p className="text-sm text-muted-foreground">Fresh graduates and first-time job seekers can request 3 months (90 days) free, once per account. No documents required. Access starts only after owner approval.{elig?.status === "declined" && " Your previous request was declined."}</p>}
+        <p className="mt-4 rounded-xl border border-border bg-muted p-4 text-sm font-medium text-foreground">Experienced professionals must not claim fresher access. Work experience stated in your resume can identify an inaccurate declaration during review. Every Career Support request requires approval; this is not an automatic resume check.</p>
+        {elig?.declared && <Button className="mt-4" variant="outline" size="sm" disabled={busy === "withdraw"} onClick={async () => { setBusy("withdraw"); try { await withdraw(); toast.success("Declaration withdrawn"); await refresh(); } catch (e) { toast.error(e instanceof Error ? e.message : "Could not withdraw"); } finally { setBusy(null); } }}>Withdraw declaration</Button>}
+        {canDeclare && <div className="mt-5 space-y-4">
+          <RadioGroup value={category} onValueChange={v => setCategory(v as EligibilityCategory)} className="grid gap-2 sm:grid-cols-2">
             {ELIGIBILITY_CATEGORIES.map(c => <Label key={c.id} htmlFor={c.id} className="flex cursor-pointer items-center gap-2 rounded-xl border border-border p-3"><RadioGroupItem id={c.id} value={c.id} />{c.label}</Label>)}
           </RadioGroup>
-          <Label className="flex items-start gap-2 text-sm font-normal"><Checkbox checked={agreed} onCheckedChange={v => setAgreed(v === true)} className="mt-0.5" />I confirm this information is true to the best of my knowledge.</Label>
-          <Button disabled={!category || !agreed || busy === "declare"} onClick={submitDeclaration}>{eligActive ? "Update my category" : "Activate free Career Support"}</Button>
-        </div>
+          <Label className="flex items-start gap-2 text-sm font-normal"><Checkbox checked={agreed} onCheckedChange={v => setAgreed(v === true)} className="mt-0.5" />I confirm I am a fresh graduate or first-time job seeker, not an experienced professional, and my resume reflects my experience accurately.</Label>
+          <Button disabled={!category || !agreed || busy === "declare"} onClick={submitDeclaration}>{eligActive ? "Update my category" : canRestore ? "Restore my declaration" : "Request free Career Support"}</Button>
+        </div>}
       </Panel>
+
+      {reviews.data?.isAdmin && <Panel title="Career Support approvals">
+        <p className="mb-4 text-sm text-muted-foreground">Check each declaration before approving 90 days of free access. Approving a request does not automatically validate resume experience.</p>
+        {reviews.data.requests.length === 0 ? <p className="text-sm">No requests to review.</p> : <div className="space-y-4">{reviews.data.requests.map(request => <div key={request.request_user_id} className="rounded-xl border border-border p-4 text-sm">
+          <p className="font-medium">{request.full_name || "Member"} · {request.email}</p>
+          <p className="mt-1">{ELIGIBILITY_CATEGORIES.find(c => c.id === request.category)?.label ?? "Historical category"} · {request.status} · requested {fmt(request.declared_at)}</p>
+          {request.status === "pending" && <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" disabled={reviewMutation.isPending} onClick={() => reviewMutation.mutate({ userId: request.request_user_id, approve: true })}>Approve 90 days</Button><Button size="sm" variant="outline" disabled={reviewMutation.isPending} onClick={() => reviewMutation.mutate({ userId: request.request_user_id, approve: false })}>Decline request</Button></div>}
+        </div>)}</div>}
+      </Panel>}
 
       <section className="space-y-4">
         <h2 className="font-display text-2xl text-foreground">{access.category === "PREMIUM_PAID" ? "Renewal options" : "Premium plans"}</h2>
-        <p className="text-sm text-muted-foreground">One-time payment through Razorpay. No recurring charges or automatic deductions.{access.category === "ELIGIBLE_FREE" && " You already have full access free — Premium is optional."}</p>
-        <PlanCards plans={plans} startFrom={renewFrom} action={plan => <Button className="w-full" disabled={!!busy} onClick={() => buy(plan)}>{busy === plan.id ? "Opening checkout…" : `Pay ${rupees(plan.price_paise)}`}</Button>} />
+        <p className="text-sm text-muted-foreground">The same prices apply to everyone. Payments are not set up yet. Once available, each purchase will be one-time, with no recurring charges or automatic deductions.{access.category === "ELIGIBLE_FREE" && " You already have full access free — Premium is optional."}</p>
+        <PlanCards plans={plans} startFrom={renewFrom} action={() => <Button className="w-full" disabled>Payments not set up yet</Button>} />
       </section>
 
       <Panel title="Payment history">

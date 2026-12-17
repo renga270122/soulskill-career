@@ -10,7 +10,7 @@ import { pageMeta } from "@/lib/page-meta";
 
 export const Route = createFileRoute("/pricing")({
   staticData: { sitemap: true },
-  head: () => pageMeta("Pricing", "Free full access for fresh graduates, first-time job seekers and people affected by layoffs. Premium from ₹99, no auto-renewal."),
+  head: () => pageMeta("Pricing", "Approved freshers receive three months free; other users can start a 14-day trial. Premium ₹99, ₹199, ₹299 or ₹499, no auto-renewal."),
   loader: ({ context }) => context.queryClient.ensureQueryData(plansQuery),
   component: PricingPage,
 });
@@ -32,20 +32,22 @@ function PricingPage() {
             <p className="text-xs font-semibold uppercase text-primary">Career Support · ₹0</p>
             <h2 className="mt-2 font-display text-2xl text-foreground">Free for eligible job seekers</h2>
             <p className="mt-2 text-muted-foreground">Start your career journey with us. Eligible job seekers receive complete access at no cost.</p>
-            <p className="mt-3 text-sm text-muted-foreground">For fresh graduates, first-time job seekers and professionals affected by layoffs. A simple self-declaration — no documents. Access lasts 6 months and can be re-confirmed; you are never charged automatically.</p>
+            <p className="mt-3 text-sm text-muted-foreground">For fresh graduates and first-time job seekers only. Submit a truthful declaration — no documents required. After owner approval, access lasts 3 months (90 days), once per account. You are never charged automatically.</p>
+            <p className="mt-3 text-sm font-medium text-foreground">Experienced professionals must not claim fresher access. Work experience stated in your resume can identify an inaccurate declaration during review; requests require approval.</p>
             <div className="mt-5"><FeatureList items={FULL_FEATURES} /></div>
           </div>
           <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
             <p className="text-xs font-semibold uppercase text-primary">Premium · from ₹99</p>
             <h2 className="mt-2 font-display text-2xl text-foreground">Affordable career support for every professional.</h2>
             <p className="mt-2 text-muted-foreground">The same complete toolkit as Career Support, for a fixed period you choose.</p>
+            <p className="mt-3 text-sm text-muted-foreground">Other users can start one 14-day free trial from Plans &amp; billing. After it ends, choose a Premium plan to continue full access. No automatic payment.</p>
             <div className="mt-5"><FeatureList items={FULL_FEATURES} /></div>
           </div>
         </section>
 
         <section>
           <h2 className="font-display text-3xl text-foreground">Premium durations</h2>
-          <p className="mt-2 text-muted-foreground">One-time payments via Razorpay. No recurring charges, no automatic deductions — renew only when you choose.</p>
+          <p className="mt-2 text-muted-foreground">₹99 for 30 days, ₹199 for 90 days, ₹299 for 180 days or ₹499 for 365 days — the same prices for everyone. No recurring charges or automatic deductions. Payments are not set up yet.</p>
           <div className="mt-8"><PlanCards plans={plans} action={() => <Button asChild className="w-full"><Link to="/auth">Get started</Link></Button>} /></div>
         </section>
 
@@ -54,7 +56,7 @@ function PricingPage() {
           <div className="rounded-2xl border border-border bg-card p-6 md:col-span-2 text-muted-foreground">
             <h3 className="font-display text-xl text-foreground">Fair use and your data</h3>
             <p className="mt-3">To keep costs low for everyone, Career Support and Premium include {AI_MONTHLY_LIMIT} AI actions per month (resume suggestions, document import and coaching). The limit resets on the 1st. Everything else is unlimited.</p>
-            <p className="mt-3">When access ends, your resumes, applications and journals stay saved — you simply return to the Basic plan until you renew or re-confirm eligibility.</p>
+            <p className="mt-3">When access ends, your resumes, applications and journals stay saved — you return to the Basic plan until you choose Premium. Free periods cannot be renewed.</p>
           </div>
         </section>
       </main>

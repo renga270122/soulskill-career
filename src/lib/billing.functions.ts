@@ -18,25 +18,26 @@ export const getPlans = createServerFn({ method: "GET" }).handler(async () => {
 export const getAccess = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { supabase, userId } = context;
   const month = new Date().toISOString().slice(0, 7);
-  const [elig, ents, pays, usage] = await Promise.all([
-    supabase.from("eligibility_declarations").select("category,declared,declared_at,expires_at").eq("user_id", userId).maybeSingle(),
+  const [elig, ents, pays, usage, trial] = await Promise.all([
+    supabase.from("eligibility_declarations").select("category,declared,declared_at,expires_at,status,free_used,reviewed_at").eq("user_id", userId).maybeSingle(),
     supabase.from("premium_entitlements").select("plan_name,starts_at,expires_at").eq("user_id", userId).order("expires_at", { ascending: false }),
     supabase.from("payment_orders").select("id,plan_name,amount_paise,status,created_at,paid_at,razorpay_payment_id").eq("user_id", userId).order("created_at", { ascending: false }).limit(50),
     supabase.from("ai_usage").select("used").eq("user_id", userId).eq("month", month).maybeSingle(),
+    supabase.from("career_trials").select("starts_at,expires_at").eq("user_id", userId).maybeSingle(),
   ]);
-  if (elig.error || ents.error || pays.error || usage.error) throw new Error("Your plan details could not load");
-  const category = resolveAccess({ eligibility: elig.data, entitlements: ents.data ?? [] });
+  if (elig.error || ents.error || pays.error || usage.error || trial.error) throw new Error("Your plan details could not load");
+  const category = resolveAccess({ eligibility: elig.data, entitlements: ents.data ?? [], trial: trial.data });
   const now = new Date();
   const current = (ents.data ?? []).find(e => new Date(e.starts_at) <= now && new Date(e.expires_at) > now) ?? null;
   const latest = ents.data?.[0] ?? null;
-  return { category, eligibility: elig.data, currentEntitlement: current, latestEntitlement: latest, payments: pays.data ?? [], aiUsed: usage.data?.used ?? 0, aiLimit: AI_MONTHLY_LIMIT };
+  return { category, eligibility: elig.data, trial: trial.data, trialAvailable: !trial.data && !elig.data?.free_used && !(elig.data?.declared && elig.data.status === "pending") && !ents.data?.length, currentEntitlement: current, latestEntitlement: latest, payments: pays.data ?? [], aiUsed: usage.data?.used ?? 0, aiLimit: AI_MONTHLY_LIMIT };
 });
 
 export const declareEligibility = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ category: z.enum(["fresh_graduate", "first_time_job_seeker", "layoff_affected"]), confirmed: z.literal(true) }))
+  .inputValidator(z.object({ category: z.enum(["fresh_graduate", "first_time_job_seeker"]), confirmed: z.literal(true) }))
   .handler(async ({ context, data }) => {
     const { error } = await context.supabase.rpc("declare_eligibility", { _category: data.category });
-    if (error) throw new Error("Your declaration could not be saved");
+    if (error) throw new Error(error.message.includes("FREE_PERIOD_USED") ? "Your one-time Career Support period has already been used. Choose a Premium plan to continue." : "Your declaration could not be saved");
     return { ok: true };
   });
 
@@ -45,6 +46,29 @@ export const withdrawEligibility = createServerFn({ method: "POST" }).middleware
   if (error) throw new Error("Your declaration could not be updated");
   return { ok: true };
 });
+
+export const startTrial = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { error } = await context.supabase.rpc("start_career_trial");
+  if (error) throw new Error("A new trial is not available for this account.");
+  return { ok: true };
+});
+
+export const getEligibilityReviews = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+  if (roleError) throw new Error("Approval permissions could not load.");
+  if (!isAdmin) return { isAdmin: false, requests: [] };
+  const { data, error } = await context.supabase.rpc("list_eligibility_requests");
+  if (error) throw new Error("Career Support requests could not load.");
+  return { isAdmin: true, requests: data ?? [] };
+});
+
+export const reviewEligibility = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ userId: z.string().uuid(), approve: z.boolean() }))
+  .handler(async ({ context, data }) => {
+    const { error } = await context.supabase.rpc("review_eligibility", { _user_id: data.userId, _approve: data.approve });
+    if (error) throw new Error("The request could not be reviewed. Administrator permission is required, and only unused pending requests can be approved.");
+    return { ok: true };
+  });
 
 export const startCheckout = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ planId: z.string().min(1).max(40) }))

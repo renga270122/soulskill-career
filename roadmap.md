@@ -80,8 +80,8 @@
 - [x] Run grounding/privacy tests and verify actual AI output, history reload and phone layout.
 
 # Social-impact pricing
-- [x] Free Career Support self-declaration (category + timestamp only, correctable, 6 months, no auto-charge); verified on preview.
-- [x] Premium ₹99/₹299/₹499/₹699 one-time plans from the database, savings/expiry display, Popular/Best Value; pricing page + Plans & billing dashboard.
+- [x] Free Career Support now requires approval for fresh graduates and first-time job seekers: 90 days once per account, no auto-charge; approval activation verification waits for the owner account.
+- [x] Premium ₹99/₹199/₹299/₹499 plans from the database, savings/expiry display, Popular/Best Value; prices verified in public pricing and signed-in billing.
 - [x] Server-side gating: AI tools (50/month fair use), premium templates, multiple resumes; ATS behind upgrade prompt. Tests for prices, access, expiry, signatures.
 - [ ] Live Razorpay checkout, webhook and all four paid durations end-to-end — blocked: Razorpay test keys not yet provided.
 - [ ] Cover letter generation — not built yet (feature does not exist in the app).
@@ -89,8 +89,11 @@
 # Cover letters and approved free access
 - [ ] Cover letter generator: AI draft grounded in a saved resume, keyword match against the job description, save/edit/delete, copy and Word download.
 - [ ] Free Career Support: freshers only (fresh graduates, first-time job seekers), owner approval on a review screen, 3 months free once per account; approval account soulvest1111@gmail.com — permission blocked until that account signs up.
-- [ ] Apply ₹99/₹199/₹299/₹499 to everyone; 14-day first trial for other users, approved 90-day fresher access once per account.
+- [x] Apply ₹99/₹199/₹299/₹499 to everyone; explicit one-time 14-day trial and approved fresher access reflected in billing and secure access checks. 82 tests pass; desktop/mobile price and warning checks pass.
+- [ ] Verify trial activation and owner approval end-to-end — no real account access changed for testing; owner approval account has not signed up.
 
 - [ ] Connect Razorpay and test all four durations — blocked: owner has no test keys yet; no simulated payments.
 
 - [ ] Assign fresher-approval permission to soulvest1111@gmail.com after its verified SoulSkill account exists.
+
+- [x] Warn experienced users not to claim fresher access on pricing and billing; declaration confirmation states the resume must reflect experience accurately. No automatic detection claim.
