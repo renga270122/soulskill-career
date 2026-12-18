@@ -120,9 +120,10 @@
 - [x] Lead the home page with: resume builder inspired by The Secret by Rhonda Byrne — Manifest, Believe, Achieve through Visualization, Affirmations and Desired actions; with an independence note. "First" claim left out until verified.
 
 # Action feedback on every screen (uploaded brief, 2026-12-18)
-- [ ] 1–2 Busy buttons with in-progress labels, no double clicks; success and plain-language error toasts with Try again.
-- [ ] 3 AI progress panel with steps, time hint, Cancel and AI actions left.
-- [ ] 4 Resume autosave after 1 second with status beside the title.
-- [ ] 5–6 Skeleton placeholders; top progress bar and instant menu highlight.
-- [ ] 7–8 Empty lists with one line and one button; delete confirmation naming the item, Undo for 5 seconds.
-- [ ] 9–10 Field errors on leaving a field, focus first error on submit; focus rings, busy/live regions, 44 px tap targets.
+- [x] 1–2 Busy buttons with in-progress labels, no double clicks; success and plain-language error toasts with Try again.
+- [x] 3 AI progress panel with steps, time hint, Cancel and AI actions left; progress and Cancel verified in Resume Studio.
+- [x] 4 Resume autosave after 1 second with status beside the title; valid, invalid and reloaded states verified.
+- [x] 5–6 Skeleton placeholders; top progress bar and instant menu highlight.
+- [x] 7–8 Empty lists with one line and one button; delete confirmation naming the item, Undo for 5 seconds. Discussion publish/Undo/committed deletion verified with two new timer tests.
+- [x] 9–10 Field errors on leaving a field, focus first error on submit; focus rings, busy/live regions, 44 px tap targets. Two new validation tests; profile, discussion and feedback focus checks pass.
+- [x] Discussions and Plans & billing aligned with shared busy, validation, confirmation, Undo and retry feedback. Eleven desktop/phone browser checks passed with no page errors or horizontal overflow; temporary-member data only.

@@ -19,7 +19,7 @@ export function careerFieldId(path: readonly (string | number)[]): string | null
 export function plainIssue(message: string): string {
   const max = /at most (\d+) character/.exec(message);
   if (max) return `Keep this under ${max[1]} characters`;
-  if (/at least 1 character|^Required$/i.test(message)) return "This field is required";
+  if (/at least 1 character|expected string to have >=1 characters|^Required$/i.test(message)) return "This field is required";
   if (/^Number must be|Expected number/i.test(message)) return "Enter a valid number";
   return message;
 }
