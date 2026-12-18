@@ -4,10 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/Brand";
 import { PublicFooter } from "@/components/PublicPages";
 import { useSession } from "@/lib/auth";
-import heroAsset from "@/assets/hero-sunrise.webp.asset.json";
-import deskAsset from "@/assets/resume-desk.webp.asset.json";
-import firstStepAsset from "@/assets/first-step.webp.asset.json";
-import dawnAsset from "@/assets/dawn-horizon.webp.asset.json";
+import { dawnHorizonImage, firstStepImage, heroSunriseImage, resumeDeskImage } from "@/lib/images";
 import { affirmationAt } from "@/lib/affirmations";
 import { BeliefJourney } from "@/components/BeliefJourney";
 
@@ -29,6 +26,8 @@ export const Route = createFileRoute("/")({
         content: "AI-powered resume tools, ATS keyword matching, job discovery and career guidance for individuals.",
       },
     ],
+    // The opening photo is the largest element on the page: fetch the right size at once.
+    links: [{ rel: "preload", as: "image", href: heroSunriseImage.src, imageSrcSet: heroSunriseImage.srcSet, imageSizes: "100vw", fetchPriority: "high" }],
   }),
   component: Landing,
 });
@@ -71,7 +70,7 @@ function Landing() {
       </header>
 
       <section className="relative isolate overflow-hidden">
-        <img src={heroAsset.url} alt="A professional with a folder in hand looks out over a city skyline at sunrise" width={1600} height={900} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover object-[78%_center]" />
+        <img {...heroSunriseImage} sizes="100vw" alt="A professional with a folder in hand looks out over a city skyline at sunrise" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 size-full object-cover object-[78%_center]" />
         <div className="absolute inset-0 -z-10 bg-linear-to-b from-background/90 via-background/70 to-background/40 md:bg-linear-to-r md:from-background/95 md:via-background/60 md:to-transparent" />
         <div className="soul-enter mx-auto max-w-6xl px-6 pb-40 pt-14 md:pb-36 md:pt-28">
           <p className="flex items-center gap-2 text-xs font-semibold uppercase text-primary"><Sunrise className="size-4" aria-hidden="true" />Manifest. Believe. Achieve.</p>
@@ -108,7 +107,7 @@ function Landing() {
       <section className="mx-auto max-w-6xl px-6 py-20">
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-14">
           <figure className="relative overflow-hidden rounded-2xl border border-border shadow-soft">
-            <img src={deskAsset.url} alt="Hands typing on a laptop beside printed resume pages, a notebook and a cup of chai in morning light" width={1200} height={800} loading="lazy" className="aspect-[3/2] w-full object-cover" />
+            <img {...resumeDeskImage} sizes="(min-width: 1152px) 540px, (min-width: 768px) 50vw, 100vw" alt="Hands typing on a laptop beside printed resume pages, a notebook and a cup of chai in morning light" loading="lazy" decoding="async" className="aspect-[3/2] w-full object-cover" />
             <figcaption className="absolute inset-x-4 bottom-4 rounded-xl bg-background/90 p-4 backdrop-blur-sm">
               <p className="text-xs font-semibold uppercase text-primary">While you write</p>
               <p className="mt-1 font-display text-xl leading-snug text-foreground">“{affirmationAt(2)}”</p>
@@ -137,7 +136,7 @@ function Landing() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-20 md:grid-cols-2 md:gap-14">
           <div className="md:order-2">
             <figure className="overflow-hidden rounded-2xl border border-border shadow-soft">
-              <img src={firstStepAsset.url} alt="A recent graduate with a backpack looks up hopefully on a sunlit metro platform" width={1200} height={800} loading="lazy" className="aspect-[3/2] w-full object-cover" />
+              <img {...firstStepImage} sizes="(min-width: 1152px) 540px, (min-width: 768px) 50vw, 100vw" alt="A recent graduate with a backpack looks up hopefully on a sunlit metro platform" loading="lazy" decoding="async" className="aspect-[3/2] w-full object-cover" />
             </figure>
           </div>
           <div>
@@ -167,7 +166,7 @@ function Landing() {
       </section>
 
       <section className="relative isolate overflow-hidden">
-        <img src={dawnAsset.url} alt="" width={1600} height={686} loading="lazy" className="absolute inset-0 -z-20 size-full object-cover" />
+        <img {...dawnHorizonImage} sizes="100vw" alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-20 size-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-background/55" />
         <div className="mx-auto max-w-3xl px-6 py-24 text-center">
           <p className="font-display text-4xl leading-tight text-foreground md:text-5xl">“{affirmationAt(4)}”</p>

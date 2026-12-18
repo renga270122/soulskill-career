@@ -134,6 +134,13 @@
       "when": 1797531241702,
       "tag": "0018_email_consents_single_read_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797557040249,
+      "tag": "0019_speed_indexes_and_policy_initplans",
+      "breakpoints": true
     }
   ]
 }

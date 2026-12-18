@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Brand } from "@/components/Brand";
 import { Button } from "@/components/ui/button";
-import dawn from "@/assets/dawn-horizon.webp.asset.json";
+import { dawnHorizonImage } from "@/lib/images";
 
 export function PublicFooter() {
   return (
@@ -42,7 +42,7 @@ export function PublicPage({ title, intro, children }: { title: string; intro: s
       </header>
       <main className="flex-1">
         <section className="relative isolate overflow-hidden border-b border-border">
-          <img src={dawn.url} alt="" width={1600} height={686} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover object-right" />
+          <img {...dawnHorizonImage} sizes="100vw" alt="" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 size-full object-cover object-right" />
           <div className="absolute inset-0 -z-10 bg-linear-to-r from-background via-background/80 to-background/10" />
           <div className="mx-auto w-full max-w-6xl px-6 py-16 md:py-20">
             <p className="text-xs font-semibold uppercase text-primary">SoulSkill by Soulvest.ai</p>

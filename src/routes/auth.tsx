@@ -11,7 +11,7 @@ import { Brand } from "@/components/Brand";
 import { PublicFooter } from "@/components/PublicPages";
 import { createSignInHandoff } from "@/lib/sign-in-flow";
 import { careerSignupMetadata } from "@/lib/auth";
-import stepsAsset from "@/assets/rising-steps.webp.asset.json";
+import { risingStepsImage } from "@/lib/images";
 import { affirmationAt, affirmationIndex } from "@/lib/affirmations";
 import { FieldError, invalidProps, useFormErrors } from "@/components/FieldError";
 import { reportError } from "@/lib/feedback";
@@ -116,7 +116,7 @@ function AuthPage() {
   return (
     <div className="grid min-h-screen bg-background md:grid-cols-2">
       <aside className="relative isolate hidden flex-col justify-between overflow-hidden p-12 text-foreground md:flex">
-        <img src={stepsAsset.url} alt="" width={900} height={1200} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
+        <img {...risingStepsImage} sizes="(min-width: 1024px) 50vw, 100vw" alt="" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 size-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-linear-to-b from-background/80 via-background/30 to-background/90" />
         <Brand />
         <blockquote className="font-display text-4xl leading-tight">

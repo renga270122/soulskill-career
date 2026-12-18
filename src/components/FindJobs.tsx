@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { usePaged } from '@/lib/paging';
 import { useServerFn } from '@tanstack/react-start';
 import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
@@ -51,6 +52,7 @@ export function FindJobs({ userId }: { userId: string }) {
 
   const hiddenIds = useHiddenIds();
   const savedSearches = data.savedSearches.filter(x => !hiddenIds.has(x.id));
+  const pagedSearches = usePaged(savedSearches);
   const jobForm = useFormErrors({ ...(!job.role.trim() ? { 'found-role': 'Enter the job title' } : {}), ...(!job.company.trim() ? { 'found-company': 'Enter the company' } : {}), ...(job.url && !isHttpsUrl(job.url) ? { 'found-url': 'Enter a full link starting with https://' } : {}) });
   async function persist() { await savePrefs({ data: { ...prefs, designation: p.designation } }); await refresh(); }
   async function saveSearch(kind: 'saved_search' | 'history') {
@@ -145,7 +147,7 @@ export function FindJobs({ userId }: { userId: string }) {
       <p className="text-xs text-muted-foreground">Saved jobs start as “Preparing”. Change the status to Applied in Applications only after you submit on the company’s or portal’s site.</p></section>
 
     <div className="grid gap-6 md:grid-cols-2">
-      <section aria-label="Saved searches"><h2 className="font-semibold">Saved searches</h2>{savedSearches.length ? savedSearches.map(s => <div key={s.id} className="flex items-center justify-between gap-2 border-b border-border py-2 text-sm"><button type="button" className="min-h-11 cursor-pointer text-left hover:underline md:min-h-0" onClick={() => apply(s.content.criteria as SearchCriteria, s.content.portals)}>{s.name} {s.content.criteria?.location ? `· ${s.content.criteria.location}` : ''}</button><Button size="icon" variant="ghost" aria-label={`Delete ${s.name}`} onClick={() => void deleteSearch(s)}><Trash2 className="size-4" /></Button></div>) : <p className="mt-2 text-sm text-muted-foreground">No saved searches yet.</p>}</section>
+      <section aria-label="Saved searches"><h2 className="font-semibold">Saved searches</h2>{savedSearches.length ? <>{pagedSearches.visible.map(s => <div key={s.id} className="flex items-center justify-between gap-2 border-b border-border py-2 text-sm"><button type="button" className="min-h-11 cursor-pointer text-left hover:underline md:min-h-0" onClick={() => apply(s.content.criteria as SearchCriteria, s.content.portals)}>{s.name} {s.content.criteria?.location ? `· ${s.content.criteria.location}` : ''}</button><Button size="icon" variant="ghost" aria-label={`Delete ${s.name}`} onClick={() => void deleteSearch(s)}><Trash2 className="size-4" /></Button></div>)}{pagedSearches.left > 0 && <Button variant="outline" size="sm" className="mt-2" onClick={pagedSearches.more}>Show more</Button>}</> : <p className="mt-2 text-sm text-muted-foreground">No saved searches yet.</p>}</section>
       <section aria-label="Recent searches"><h2 className="font-semibold">Recent searches</h2>{data.history.length ? data.history.map(s => <button type="button" key={s.id} className="block min-h-11 w-full cursor-pointer border-b border-border py-2 text-left text-sm hover:underline" onClick={() => apply(s.content.criteria as SearchCriteria, s.content.portals)}>{s.name} · {(s.content.portals ?? []).map(id => portals.find(x => x.id === id)?.name).filter(Boolean).join(', ')} · {new Date(s.created_at).toLocaleDateString()}</button>) : <p className="mt-2 text-sm text-muted-foreground">No searches opened yet.</p>}</section>
     </div>
   </div>;

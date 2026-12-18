@@ -4,14 +4,15 @@ import { Brand } from "@/components/Brand";
 import { Button } from "@/components/ui/button";
 import { PublicFooter } from "@/components/PublicPages";
 import { BASIC_FEATURES, FeatureList, FULL_FEATURES, PlanCards } from "@/components/PlanCards";
-import { earlyAccessQuery, plansQuery } from "@/lib/billing-queries";
+import { earlyAccessQuery, plansQuery } from "@/lib/plans-queries";
 import { AI_MONTHLY_LIMIT } from "@/lib/pricing";
 import { pageMeta } from "@/lib/page-meta";
-import dawn from "@/assets/dawn-horizon.webp.asset.json";
+import { dawnHorizonImage } from "@/lib/images";
 
 export const Route = createFileRoute("/pricing")({
   staticData: { sitemap: true },
   loader: async ({ context }) => {
+    const { plansQuery, earlyAccessQuery } = await import("@/lib/plans-queries");
     const [, launch] = await Promise.all([context.queryClient.ensureQueryData(plansQuery), context.queryClient.ensureQueryData(earlyAccessQuery)]);
     return { earlyAccess: launch.earlyAccess };
   },
@@ -29,7 +30,7 @@ function PricingPage() {
       <header className="border-b border-border"><div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6"><Brand /><Button asChild variant="ink"><Link to="/auth">Sign in</Link></Button></div></header>
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-16 px-6 py-16 md:py-24">
         <section className="relative isolate overflow-hidden rounded-2xl border border-border p-8 md:p-12">
-          <img src={dawn.url} alt="" width={1600} height={686} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover object-right" />
+          <img {...dawnHorizonImage} sizes="100vw" alt="" fetchPriority="high" decoding="async" className="absolute inset-0 -z-20 size-full object-cover object-right" />
           <div className="absolute inset-0 -z-10 bg-linear-to-r from-background via-background/80 to-background/10" />
           <div className="max-w-3xl">
           <p className="text-xs font-semibold uppercase text-primary">Our social-impact commitment</p>

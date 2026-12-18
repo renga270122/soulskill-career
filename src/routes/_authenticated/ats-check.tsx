@@ -16,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export const Route = createFileRoute("/_authenticated/ats-check")({
   staticData: { sitemap: false },
   head: () => pageMeta("ATS keyword match", "Compare your private resume against a job description with a transparent keyword coverage estimate."),
-  loader: ({ context }) => context.queryClient.ensureQueryData(resumesQuery(context.user.id)),
+  loader: async ({ context }) => { const { loadWorkspace } = await import("@/lib/workspace-loader"); await loadWorkspace(context.queryClient, context.user.id, ["resumes"]); },
   pendingComponent: ListSkeleton,
   errorComponent: ATSError,
   notFoundComponent: () => <p>Resume not found.</p>,

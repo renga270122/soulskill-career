@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { ListSkeleton } from "@/components/Skeletons";
-import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useRef, useState } from "react";
 import { MessageCircle, Trash2, Send } from "lucide-react";
@@ -9,18 +9,19 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError, invalidProps, useFormErrors } from "@/components/FieldError";
 import { discussionSchema, replySchema } from "@/lib/community-schema";
-import { listDiscussions, createDiscussion, createReply, deleteCommunityEntry } from "@/lib/community.functions";
+import { createDiscussion, createReply, deleteCommunityEntry } from "@/lib/community.functions";
+import { discussionsKey, discussionsQuery } from "@/lib/community-queries";
+import { PAGE_SIZE } from "@/lib/paging";
 import { pageMeta } from "@/lib/page-meta";
 import { errorsById } from "@/lib/form-errors";
 import { reportError } from "@/lib/feedback";
 import { confirmDelete } from "@/lib/confirm";
 import { deleteWithUndo, useHiddenIds } from "@/lib/undo-delete";
 
-const discussionsQuery = queryOptions({ queryKey: ["community-discussions"], queryFn: () => listDiscussions() });
 export const Route = createFileRoute("/_authenticated/discussions")({
   staticData: { sitemap: false },
   head: () => pageMeta("Member discussions", "SoulSkill member career conversations and practical encouragement."),
-  loader: ({ context }) => context.queryClient.ensureQueryData(discussionsQuery),
+  loader: async ({ context }) => { const { loadWorkspace } = await import("@/lib/workspace-loader"); await loadWorkspace(context.queryClient, context.user.id, ["discussions"]); },
   pendingComponent: ListSkeleton,
   errorComponent: DiscussionError,
   notFoundComponent: () => <p className="p-8">Discussion not found.</p>,
@@ -31,7 +32,11 @@ function DiscussionError() {
   return <div className="p-8"><p role="alert">Discussions couldn’t load right now.</p><Button onClick={() => void router.invalidate()}>Try again</Button></div>;
 }
 function DiscussionsPage() {
-  const { data } = useSuspenseQuery(discussionsQuery);
+  // The first 20 load with the page; "Show more" asks for the next 20 and keeps the list in place meanwhile.
+  const [count, setCount] = useState(PAGE_SIZE);
+  const first = useSuspenseQuery(discussionsQuery());
+  const more = useQuery({ ...discussionsQuery(count), enabled: count > PAGE_SIZE, placeholderData: keepPreviousData });
+  const data = count > PAGE_SIZE && more.data ? more.data : first.data;
   const qc = useQueryClient();
   const publish = useServerFn(createDiscussion);
   const reply = useServerFn(createReply);
@@ -63,7 +68,7 @@ function DiscussionsPage() {
     if (busy) return;
     setBusy(kind); setNotice("");
     try {
-      await action(); done(); await qc.invalidateQueries({ queryKey: discussionsQuery.queryKey }); setNotice(success);
+      await action(); done(); await qc.invalidateQueries({ queryKey: discussionsKey }); setNotice(success);
     } catch (error) {
       reportError(error, kind === "discussion" ? "Your discussion could not be published. Please try again." : "Your reply could not be published. Please try again.", () => void run(kind, action, done, success));
     } finally { setBusy(null); }
@@ -89,7 +94,7 @@ function DiscussionsPage() {
       id,
       label: postTitle ? "Discussion" : "Reply",
       run: () => remove({ data: { id } }),
-      after: () => qc.invalidateQueries({ queryKey: discussionsQuery.queryKey }),
+      after: () => qc.invalidateQueries({ queryKey: discussionsKey }),
     });
   }
   return <main ref={root} className="mx-auto w-full max-w-4xl space-y-8 p-5 md:p-10">
@@ -110,6 +115,7 @@ function DiscussionsPage() {
         <Button variant="ghost" className="mt-3" onClick={() => { setReplyTo(replyTo === post.id ? null : post.id); setReplyBody(""); replyForm.reset(); }}><MessageCircle />Reply</Button>
         {replyTo === post.id && <form onSubmit={submitReply} onBlur={replyForm.onBlur} noValidate className="mt-3 space-y-3"><div className="space-y-2"><label htmlFor="reply-body">Reply message</label><Textarea id="reply-body" required minLength={5} maxLength={3000} value={replyBody} onChange={e => setReplyBody(e.target.value)} {...invalidProps("reply-body", replyForm.visible)} /><FieldError id="reply-body" errors={replyForm.visible} /></div><p className="text-xs text-muted-foreground">Posting as {name || "the display name entered above"}.</p><Button loading={busy === "reply"} loadingText="Posting…" variant="ink"><Send />Post reply</Button></form>}
       </article>)}
+      {data.hasMore && <Button variant="outline" loading={more.isFetching && more.isPlaceholderData} loadingText="Loading…" onClick={() => setCount(c => c + PAGE_SIZE)}>Show more</Button>}
     </section>
   </main>;
 }

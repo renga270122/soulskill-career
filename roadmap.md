@@ -131,3 +131,25 @@
 
 # Real AI answers (requested 2026-12-18)
 - [x] Resume assistant and coach already call a real model; fixed written summaries arriving as notes that could not be added. Written summary, experience bullets and skills are now accepted when every quote is wording from the resume. Coach gives a direct answer above facts and suggestions. Verified with a temporary member: summary written, accepted and saved; bullets written; coach answer on desktop and phone width. Not checked: tailoring to a job description, skills task, the published site.
+
+# Speed on mid-range phones (requested 2026-12-18) — no feature, wording or design changes
+- [ ] 1 Record JavaScript size per route before and after.
+- [ ] 2 Load heavy parts on use; public pages free of signed-in code.
+- [ ] 3 Responsive images (640/960/1600 WebP), lazy below the fold, width and height everywhere.
+- [ ] 4 Self-host Instrument Serif and Manrope, used weights only, swap, preload body font.
+- [ ] 5 Query caching (60 s lists), prefetch resume links, fewer/smaller fetches, 20-item pages.
+- [ ] 6 Indexes for per-user filters; review access policies.
+- [ ] 7 Debounced preview (300 ms) and memoised template rendering.
+- [ ] 8 Stream AI answers as they are written.
+- [ ] 9 Lighthouse mobile 90+ on home and pricing; create a new GitHub workflow here with Lighthouse and a basic end-to-end check (owner chose this 2026-12-18).
+
+# Resume template refinement (uploaded brief, 2026-12-18) — after the speed work
+Saved resumes keep content and template; original designs; Classic and Modern stay free.
+- [ ] 1 Eight templates: Classic, Modern, Compact, Executive, Technical (no photo); Professional Photo, Creative, Fresher (photo optional).
+- [ ] 2 Photo: crop and zoom, circle or rounded square, Show photo switch, under 200 KB, ATS hint.
+- [ ] 3 ATS safety on non-photo templates; one-click "Make an ATS-safe copy" in Classic.
+- [ ] 4 Customise: 6 accents, 3 font pairs, spacing, reorder and show/hide sections, A4 default with US Letter.
+- [ ] 5 Picker: thumbnails with own data, filter chips, instant switching.
+- [ ] 6 Page fit: live page count, spill warning, "Fit to one page" not below 9.5 pt.
+- [ ] 7 Export: PDF and Word match preview, FirstName_LastName_Resume file name, progress.
+- [ ] 8 Optional India fields hidden by default; dates like "Jan 2024 – Present".

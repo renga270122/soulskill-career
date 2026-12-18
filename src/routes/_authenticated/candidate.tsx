@@ -15,11 +15,7 @@ import { pageMeta } from "@/lib/page-meta";
 export const Route = createFileRoute("/_authenticated/candidate")({
   staticData: { sitemap: false },
   head: () => pageMeta("Career dashboard", "Believe in your potential. Build your future with your SoulSkill career workspace."),
-  loader: ({ context }) => Promise.all([
-    context.queryClient.ensureQueryData(careerQuery(context.user.id)),
-    context.queryClient.ensureQueryData(resumesQuery(context.user.id)),
-    context.queryClient.ensureQueryData(journeyQuery(context.user.id)),
-  ]),
+  loader: async ({ context }) => { const { loadWorkspace } = await import("@/lib/workspace-loader"); await loadWorkspace(context.queryClient, context.user.id, ["career", "resumes", "journey"]); },
   pendingComponent: DashboardSkeleton,
   component: CandidateDashboard,
 });

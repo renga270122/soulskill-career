@@ -1,16 +1,15 @@
 import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
-import { ResumeStudioSkeleton } from "@/components/Skeletons";
+import { ListSkeleton, ResumeStudioSkeleton } from "@/components/Skeletons";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Copy, Download, FilePlus2, Save, Star, Trash2 } from "lucide-react";
 import { careerQuery, resumesQuery } from "@/lib/career-queries";
 import { careerSchema, completeness, resumeInputSchema, templateSchema, type CareerData, type ResumeTemplate } from "@/lib/career-schema";
 import { defaultResume, deleteResume, saveResume } from "@/lib/career.functions";
 import { authorizeResumeExport } from "@/lib/access.functions";
-import { exportResumePdf } from "@/lib/resume-pdf";
-import { exportResumeDocx } from "@/lib/resume-docx";
+import { useDebouncedValue } from "@/lib/use-debounced";
 import { pageMeta } from "@/lib/page-meta";
 import { CareerEditor } from "@/components/CareerEditor";
 import { ResumePreview } from "@/components/ResumePreview";
@@ -18,14 +17,9 @@ import { PageHeader } from "@/components/Dash";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { TemplateGallery } from "@/components/TemplateGallery";
-import { ResumeCustomization } from "@/components/ResumeCustomization";
 import { ResumeImport } from "@/components/ResumeImport";
-import { CoverLetterGenerator } from "@/components/CoverLetterGenerator";
 import { AffirmationCard } from "@/components/Affirmation";
-import { ResumeAssistant } from "@/components/ResumeAssistant";
 import { AccessGate } from "@/components/AccessGate";
-import { ATSChecker } from "@/components/ATSChecker";
 import { templates, defaultPresentation, presentationSchema, selectDesign, type Presentation } from "@/lib/resume-design";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ActionButton } from "@/components/ActionButton";
@@ -35,13 +29,20 @@ import { careerFieldId, errorsById } from "@/lib/form-errors";
 import { isOffline, reportError } from "@/lib/feedback";
 import { confirmDelete } from "@/lib/confirm";
 import { deleteWithUndo, useHiddenIds } from "@/lib/undo-delete";
-import emptyStateAsset from "@/assets/empty-state-documents.webp.asset.json";
+import { emptyStateDocumentsImage } from "@/lib/images";
+
+// Each tab's tools download when the tab is first opened, not with the editor.
+const TemplateGallery = lazy(() => import("@/components/TemplateGallery").then(m => ({ default: m.TemplateGallery })));
+const ResumeCustomization = lazy(() => import("@/components/ResumeCustomization").then(m => ({ default: m.ResumeCustomization })));
+const CoverLetterGenerator = lazy(() => import("@/components/CoverLetterGenerator").then(m => ({ default: m.CoverLetterGenerator })));
+const ResumeAssistant = lazy(() => import("@/components/ResumeAssistant").then(m => ({ default: m.ResumeAssistant })));
+const ATSChecker = lazy(() => import("@/components/ATSChecker").then(m => ({ default: m.ATSChecker })));
 
 type Draft = { id?: string; title: string; target_role: string; template: ResumeTemplate; content: CareerData; presentation: Presentation; original_id: string | null };
 export const Route = createFileRoute("/_authenticated/resumes")({
   staticData: { sitemap: false },
   head: () => pageMeta("Resume Studio", "Create resumes and cover letters across professions, with ATS and visual templates and international application guidance."),
-  loader: async ({ context }) => Promise.all([context.queryClient.ensureQueryData(resumesQuery(context.user.id)), context.queryClient.ensureQueryData(careerQuery(context.user.id))]),
+  loader: async ({ context }) => { const { loadWorkspace } = await import("@/lib/workspace-loader"); await loadWorkspace(context.queryClient, context.user.id, ["resumes", "career"]); },
   pendingComponent: ResumeStudioSkeleton,
   errorComponent: ResumesError,
   component: ResumeStudio,
@@ -115,8 +116,9 @@ function ResumeStudio() {
     setExporting(kind);
     try {
       await authorizeExport({ data: { template: draft.template } });
-      if (kind === "PDF") await exportResumePdf(draft.content, draft.template, draft.title, draft.presentation);
-      else await exportResumeDocx(draft.content, draft.template, draft.title, draft.presentation);
+      // The export libraries are large, so they download only when an export is requested.
+      if (kind === "PDF") await (await import("@/lib/resume-pdf")).exportResumePdf(draft.content, draft.template, draft.title, draft.presentation);
+      else await (await import("@/lib/resume-docx")).exportResumeDocx(draft.content, draft.template, draft.title, draft.presentation);
       toast.success(`${kind} downloaded`);
     } catch (e) { reportError(e, `The ${kind} could not be exported. Please try again.`, () => void exportAs(kind)); }
     finally { setExporting(null); }
@@ -134,8 +136,11 @@ function ResumeStudio() {
     setDraft(source ? { title: `${source.title} copy`.slice(0, 200), target_role: source.target_role, template: source.template, content: structuredClone(source.content), presentation: structuredClone(source.presentation), original_id: source.original_id } : { title: "New resume", target_role: "", template: "classic", content: structuredClone(career.content), presentation: defaultPresentation(), original_id: null }); setDirty(true); setSaveFailed(false); form.reset(); setView("content"); setReview(null);
   }
   function update(next: Draft) { setDirty(true); setDraft(next); }
+  // Typing redraws the preview 300 ms after the last keystroke; switching resume, template or settings is immediate.
+  const previewKey = draft ? `${draft.id ?? "new"}|${draft.template}|${JSON.stringify(draft.presentation)}` : "";
+  const previewContent = useDebouncedValue(draft?.content ?? null, 300, previewKey);
   return <div className="mx-auto max-w-7xl space-y-8"><PageHeader eyebrow="Career" title="Resume Studio"><div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/applications">Apply to jobs</Link></Button><ResumeImport userId={user.id} onReview={r => { if (!leave()) return; setDraft({ title: r.title.slice(0,200), target_role: "", template: "classic", content: r.content, presentation: defaultPresentation(), original_id: r.originalId }); setReview({ warnings: r.warnings, text: r.text }); setDirty(true); setView("content"); }} /><Button onClick={() => create()} disabled={busy}><FilePlus2 className="size-4" />New resume</Button></div></PageHeader>
-    {!draft ? <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center"><img src={emptyStateAsset.url} alt="Illustration of a folder holding a resume document with a pencil" width={1024} height={768} loading="lazy" className="mx-auto w-56 rounded-xl" /><h2 className="mt-6 font-display text-3xl">Create your first resume</h2><p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">Start from your career profile, pick a template, and export a polished PDF in minutes.</p><Button className="mt-6" onClick={() => create()}><FilePlus2 className="size-4" />Create resume</Button></div> :
+    {!draft ? <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center"><img {...emptyStateDocumentsImage} sizes="224px" alt="Illustration of a folder holding a resume document with a pencil" loading="lazy" decoding="async" className="mx-auto w-56 rounded-xl" /><h2 className="mt-6 font-display text-3xl">Create your first resume</h2><p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">Start from your career profile, pick a template, and export a polished PDF in minutes.</p><Button className="mt-6" onClick={() => create()}><FilePlus2 className="size-4" />Create resume</Button></div> :
     <div className="grid gap-6 2xl:grid-cols-[180px_minmax(0,1fr)_minmax(340px,0.85fr)] lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.8fr)]">
       <aside className="space-y-2 lg:col-span-2 2xl:col-span-1"><p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Your resumes</p>{resumes.map(r => <Button variant={r.id === draft.id ? "secondary" : "outline"} key={r.id} onClick={() => { if (!leave()) return; setDraft(toDraft(r, career.content)); setDirty(false); setSaveFailed(false); form.reset(); }} className="h-auto w-full justify-start whitespace-normal p-3 text-left"><span className="min-w-0 flex-1 break-words"><span className="block font-medium">{r.title}</span><span className="mt-1 block text-xs text-muted-foreground">{r.target_role || "No target role"}</span></span>{r.is_default && <Star className="size-4 shrink-0 fill-primary text-primary" aria-label="Default resume" />}</Button>)}</aside>
       <section ref={formRef} onBlur={form.onBlur} className="min-w-0 space-y-6"><div className="grid gap-4 sm:grid-cols-2"><div className="space-y-2"><div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><Label htmlFor="resume-title">Resume title</Label><SaveStatus state={saveState} /></div><Input id="resume-title" maxLength={200} value={draft.title} onChange={e => update({ ...draft, title: e.target.value })} {...invalidProps("resume-title", form.visible)} /><FieldError id="resume-title" errors={form.visible} /></div><div className="space-y-2"><Label htmlFor="resume-role">Target role</Label><Input id="resume-role" maxLength={200} value={draft.target_role} onChange={e => update({ ...draft, target_role: e.target.value })} {...invalidProps("resume-role", form.visible)} /><FieldError id="resume-role" errors={form.visible} /></div></div>
@@ -145,15 +150,17 @@ function ResumeStudio() {
         <Tabs value={view} onValueChange={setView}><TabsList className="flex h-auto w-full flex-wrap justify-start"><TabsTrigger value="content">Content</TabsTrigger><TabsTrigger value="templates">Templates</TabsTrigger><TabsTrigger value="customize">Customize</TabsTrigger><TabsTrigger value="assistant">AI assistant</TabsTrigger><TabsTrigger value="ats">ATS match</TabsTrigger><TabsTrigger value="letter">Cover letter</TabsTrigger></TabsList></Tabs>
         {review && <section className="space-y-3 border-l-2 border-primary bg-accent p-4"><h2 className="font-semibold">Review imported information</h2><ul className="list-disc space-y-1 pl-5 text-sm">{review.warnings.map((w,i) => <li key={i}>{w}</li>)}</ul><details><summary className="cursor-pointer text-sm font-medium">Extracted original text</summary><pre className="mt-3 max-h-60 overflow-y-auto whitespace-pre-wrap break-words text-xs">{review.text || "No readable text extracted."}</pre></details><p className="text-xs">Correct missing or uncertain information, then save as a new resume.</p></section>}
         {view === "content" && <CareerEditor value={draft.content} errors={form.visible} onChange={content => update({ ...draft, content })} />}
+        <Suspense fallback={<ListSkeleton />}>
         {view === "customize" && <ResumeCustomization value={draft.presentation} onChange={presentation => update({ ...draft, presentation })} />}
         {view === "ats" && <AccessGate feature="ATS analysis"><ATSChecker key={draft.id ?? "draft"} content={draft.content} presentation={draft.presentation} /></AccessGate>}
         {view === "assistant" && <ResumeAssistant content={draft.content} targetRole={draft.target_role} targetCountry={draft.presentation.targetCountry} industry={draft.presentation.industry} onChange={content => { update({ ...draft, content }); toast.success("Suggestion added to your resume"); }} onTailoredCopy={content => { const { id: _id, ...copy } = draft; setDraft({ ...copy, title: `${draft.title} tailored`.slice(0,200), content }); setDirty(true); toast.success("Tailored copy created"); }} />}
         {view === "letter" && <AccessGate feature="Cover letters"><CoverLetterGenerator key={draft.id ?? "draft"} {...(draft.id ? { resumeId: draft.id } : {})} userId={user.id} targetRole={draft.target_role} presentation={draft.presentation} /></AccessGate>}
         {view === "templates" && <TemplateGallery selected={draft.template} content={draft.content} presentation={draft.presentation} onSelect={template => update({ ...draft, template, presentation: selectDesign(draft.presentation, template) })} />}
+        </Suspense>
 
       </section>
-      <section className="min-w-0 lg:sticky lg:top-28 lg:self-start"><div className="mb-5"><AffirmationCard /></div><p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Live preview</p><ResumePreview content={draft.content} template={draft.template} presentation={draft.presentation} /></section>
+      <section className="min-w-0 lg:sticky lg:top-28 lg:self-start"><div className="mb-5"><AffirmationCard /></div><p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Live preview</p><ResumePreview content={previewContent ?? draft.content} template={draft.template} presentation={draft.presentation} /></section>
     </div>}
-    {!draft && <TemplateGallery content={career.content} onSelect={template => { setDraft({ title: "New resume", target_role: "", template, content: structuredClone(career.content), presentation: selectDesign(defaultPresentation(), template), original_id: null }); setDirty(true); }} />}
+    {!draft && <Suspense fallback={<ListSkeleton />}><TemplateGallery content={career.content} onSelect={template => { setDraft({ title: "New resume", target_role: "", template, content: structuredClone(career.content), presentation: selectDesign(defaultPresentation(), template), original_id: null }); setDirty(true); }} /></Suspense>}
   </div>;
 }

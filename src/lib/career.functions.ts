@@ -4,10 +4,12 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { careerSchema, emptyCareer, resumeInputSchema } from "./career-schema";
 
 export const getCareer = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const { data: profile, error: pError } = await context.supabase.from("profiles").select("full_name, headline").eq("id", context.userId).single();
-  if (pError) throw new Error("Could not load your profile");
-  const { data, error } = await context.supabase.from("candidate_details").select("content, photo_path").eq("user_id", context.userId).maybeSingle();
-  if (error) throw new Error("Could not load your profile");
+  // Both reads run together instead of one after the other.
+  const [{ data: profile, error: pError }, { data, error }] = await Promise.all([
+    context.supabase.from("profiles").select("full_name, headline").eq("id", context.userId).single(),
+    context.supabase.from("candidate_details").select("content, photo_path").eq("user_id", context.userId).maybeSingle(),
+  ]);
+  if (pError || !profile || error) throw new Error("Could not load your profile");
   const parsed = careerSchema.safeParse(data?.content);
   let photoUrl: string | null = null;
   if (data?.photo_path) {
@@ -41,7 +43,7 @@ export const savePhoto = createServerFn({ method: "POST" }).middleware([requireS
   return { ok: true };
 });
 export const listResumes = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const { data, error } = await context.supabase.from("resumes").select("*").eq("user_id", context.userId).order("updated_at", { ascending: false });
+  const { data, error } = await context.supabase.from("resumes").select("id,title,target_role,template,design_key,presentation,original_id,content,is_default,updated_at").eq("user_id", context.userId).order("updated_at", { ascending: false });
   if (error) throw new Error("Could not load your resumes");
   return data;
 });

@@ -6,12 +6,12 @@ import { resumesQuery, careerQuery } from "@/lib/career-queries";
 import { pageMeta } from "@/lib/page-meta";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { PrepResources } from "@/components/PrepResources";
-import { fieldFor, isPrepField, type PrepFieldId } from "@/lib/prep-resources";
+import { fieldFor, isPrepField, type PrepFieldId } from "@/lib/prep-fields";
 export const Route = createFileRoute("/_authenticated/interview-prep")({
   staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>): { field?: PrepFieldId } => { const f = search["field"]; return isPrepField(f) ? { field: f } : {}; },
   head: () => pageMeta("Interview Preparation", "Private SoulSkill career development workspace."),
-  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(journeyQuery(context.user.id)), context.queryClient.ensureQueryData(resumesQuery(context.user.id)), context.queryClient.ensureQueryData(careerQuery(context.user.id))]),
+  loader: async ({ context }) => { const { loadWorkspace } = await import("@/lib/workspace-loader"); await loadWorkspace(context.queryClient, context.user.id, ["journey", "resumes"]); },
   pendingComponent: ListSkeleton,
   errorComponent: () => <p role="alert">This workspace is available for professional accounts. Please refresh or sign in again.</p>,
   component: InterviewPrep,

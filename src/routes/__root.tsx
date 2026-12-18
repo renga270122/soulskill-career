@@ -8,15 +8,25 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import bodyFont from "@/assets/fonts/manrope-latin.woff2.asset.json";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { supabase } from "@/integrations/supabase/client";
-import { Toaster } from "@/components/ui/sonner";
+import { loadSupabase, whenIdle } from "@/lib/supabase-lazy";
+import { useConfirmRequest } from "@/lib/confirm";
 import { identityTransition } from "@/lib/auth-events";
 import { NavProgress } from "@/components/NavProgress";
-import { ConfirmHost } from "@/components/ConfirmHost";
+
+// Loaded after the first paint: neither is needed to show a page.
+const Toaster = lazy(() => import("@/components/ui/sonner").then(m => ({ default: m.Toaster })));
+const ConfirmHost = lazy(() => import("@/components/ConfirmHost").then(m => ({ default: m.ConfirmHost })));
+function LazyConfirmHost() {
+  const request = useConfirmRequest();
+  const [used, setUsed] = useState(false);
+  useEffect(() => { if (request) setUsed(true); }, [request]);
+  return used || request ? <Suspense fallback={null}><ConfirmHost /></Suspense> : null;
+}
 
 function NotFoundComponent() {
   return (
@@ -94,12 +104,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "64x64" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap",
-      },
+      // Fonts are self-hosted (@font-face in styles.css); the body font is fetched early.
+      { rel: "preload", as: "font", type: "font/woff2", href: bodyFont.url, crossOrigin: "anonymous" },
     ],
   }),
   shellComponent: RootShell,
@@ -128,7 +134,10 @@ function RootComponent() {
 
   useEffect(() => {
     let identity: string | null | undefined;
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+    let live = true, stop = () => {};
+    const listen = (supabase: Awaited<ReturnType<typeof loadSupabase>>) => {
+     if (!live) return;
+     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       const next = session?.user.id ?? null;
       const changed = identityTransition(identity, next);
       identity = next;
@@ -140,16 +149,22 @@ function RootComponent() {
         if (next) void queryClient.invalidateQueries();
         else { void queryClient.cancelQueries(); queryClient.clear(); }
       });
-    });
-    return () => data.subscription.unsubscribe();
+     });
+     stop = () => data.subscription.unsubscribe();
+    };
+    // Signed-in screens have the client already; public pages fetch it once idle.
+    const cancel = whenIdle(() => void loadSupabase().then(listen));
+    return () => { live = false; cancel(); stop(); };
   }, [router, queryClient]);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   return (
     <QueryClientProvider client={queryClient}>
       <NavProgress />
       <Outlet />
-      <ConfirmHost />
-      <Toaster />
+      <LazyConfirmHost />
+      {mounted && <Suspense fallback={null}><Toaster /></Suspense>}
     </QueryClientProvider>
   );
 }
