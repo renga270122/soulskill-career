@@ -104,7 +104,8 @@
 
 # Pre-LinkedIn launch check (requested 2026-12-17)
 - [x] End-to-end walkthrough with temporary members: public pages, sign-in redirect, profile, resume, templates, PDF/Word, ATS match, cover letter, billing, other tools, phone widths — all passed. Not exercised: real Google sign-in, real email sign-up with confirmation email, feedback submission, AI coach answer, resume upload.
-- [x] Share feedback in the workspace menu and on Pricing and Plans & billing; phone menu link verified. No alert is sent to the owner when feedback arrives.
+- [x] Share feedback in the workspace menu and on Pricing and Plans & billing; phone menu link verified.
+- [x] Email the project owner for every saved feedback or bug submission, with bot protection and retry-safe delivery; verified a real form submission, its saved row and a sent owner-email event. All 104 tests pass and the automatic build is clean.
 - [ ] Razorpay payment testing — deferred by the owner on 2026-12-17 until after the free early-access period; needs the Razorpay connection.
 - [x] Free early access for every signed-in member via one switch in the access check; 50 AI actions/month kept; payment, trial and request prompts replaced by an early-access notice. Verified on the owner account and a brand-new member.
 - [x] Optional email tick box at sign-up (unticked by default) and a switch in Privacy & account, stored with its date; switch verified. Saving the choice from a real email sign-up was not exercised.

@@ -1,13 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { z } from "zod";
 import { PublicPage } from "@/components/PublicPages";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { FieldError, invalidProps, useFormErrors } from "@/components/FieldError";
 import { errorsById } from "@/lib/form-errors";
 import { reportError } from "@/lib/feedback";
+import { submitFeedback } from "@/lib/feedback.functions";
+import { feedbackSchema } from "@/lib/feedback-submission";
 
 export const Route = createFileRoute("/feedback")({
   staticData: { sitemap: true },
@@ -22,19 +24,14 @@ export const Route = createFileRoute("/feedback")({
   component: FeedbackPage,
 });
 
-const schema = z.object({
-  kind: z.enum(["feedback", "bug"]),
-  message: z.string().trim().min(5, "Please write at least 5 characters").max(2000, "Keep it under 2000 characters"),
-  email: z.union([z.literal(""), z.string().trim().email("Enter a valid email").max(255)]),
-  page: z.string().trim().max(200),
-});
-
 const field = "mt-2 min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-foreground aria-invalid:border-destructive";
 
 function FeedbackPage() {
-  const [form, setForm] = useState({ kind: "feedback", message: "", email: "", page: "" });
+  const [form, setForm] = useState({ kind: "feedback", message: "", email: "", page: "", trap: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
-  const parsed = schema.safeParse(form);
+  const sendFeedback = useServerFn(submitFeedback);
+  const mutation = useMutation({ mutationFn: sendFeedback });
+  const parsed = feedbackSchema.safeParse(form);
   const errors = useFormErrors(parsed.success ? {} : errorsById(parsed.error.issues, path => `fb-${String(path[0])}`));
 
   async function submit(e?: React.FormEvent) {
@@ -43,20 +40,14 @@ function FeedbackPage() {
     if (!parsed.success) { errors.check(); return; }
     setStatus("sending");
     try {
-      const { data } = await supabase.auth.getSession();
-      const v = parsed.data;
-      const { error: err } = await supabase.from("feedback").insert({
-        kind: v.kind, message: v.message, email: v.email || null, page: v.page || null,
-        user_id: data.session?.user.id ?? null,
-      });
-      if (err) throw err;
+      await mutation.mutateAsync({ data: parsed.data });
       setStatus("sent"); errors.reset(); toast.success("Feedback sent");
     } catch (error) { setStatus("idle"); reportError(error, "Your message couldn't be sent right now. Please try again.", () => void submit()); }
   }
 
   return <PublicPage title="Feedback & bugs" intro="Tell us what's working, what isn't, or what you'd love to see next.">
     {status === "sent" ? <section><h2>Thank you!</h2><p>Your message has reached the SoulSkill team.</p>
-      <div className="mt-6"><Button variant="ink" onClick={() => { setForm({ kind: "feedback", message: "", email: "", page: "" }); setStatus("idle"); }}>Send another</Button></div></section> :
+      <div className="mt-6"><Button variant="ink" onClick={() => { setForm({ kind: "feedback", message: "", email: "", page: "", trap: "" }); setStatus("idle"); }}>Send another</Button></div></section> :
     <form onSubmit={submit} onBlur={errors.onBlur} noValidate className="space-y-5">
       <label className="block text-foreground">Type
         <select className={field} value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
@@ -69,6 +60,9 @@ function FeedbackPage() {
         <input maxLength={200} className={field} value={form.page} onChange={(e) => setForm({ ...form, page: e.target.value })} placeholder="e.g. Resume Studio" /></label>}
       <label className="block text-foreground">Email for a reply (optional)
         <input id="fb-email" type="email" maxLength={255} className={field} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} {...invalidProps("fb-email", errors.visible)} /><FieldError id="fb-email" errors={errors.visible} /></label>
+      <label className="hidden" aria-hidden="true">Leave this field empty
+        <input tabIndex={-1} autoComplete="off" value={form.trap} onChange={(e) => setForm({ ...form, trap: e.target.value })} />
+      </label>
       <p className="text-sm">Please don't include passwords or sensitive personal details.</p>
       <Button type="submit" variant="ink" loading={status === "sending"} loadingText="Sending…">Send</Button>
     </form>}
