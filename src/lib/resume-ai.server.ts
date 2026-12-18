@@ -1,9 +1,14 @@
-import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
+import { streamResponse, GatewayError } from "@lovable.dev/ai-gateway";
+/** One JSON answer from the model, read as a stream so long answers are not cut off by request time limits. */
 export async function resumeJson(instructions: string, input: string): Promise<unknown> {
   try {
-    const result = await generateResponse({ model: "openai/gpt-6-astra", instructions, input: `Return JSON only.\n${input}`, text: { format: { type: "json_object" } }, max_output_tokens: 10000 });
-    const text = result.output.flatMap(item => item.type === "message" ? item.content.flatMap(c => c.type === "output_text" ? [c.text] : []) : []).join("");
-    if (!text) throw new Error("No suggestion was returned. Your resume has not changed.");
+    const stream = await streamResponse({ model: "openai/gpt-6-astra", instructions, input: `Return JSON only.\n${input}`, text: { format: { type: "json_object" } }, max_output_tokens: 10000 });
+    let text = "", completed = false;
+    for await (const event of stream) {
+      if (event.type === "response.output_text.delta") text += event.delta;
+      if (event.type === "response.completed") completed = true;
+    }
+    if (!completed || !text) throw new Error("No suggestion was returned. Your resume has not changed.");
     return JSON.parse(text);
   } catch (e) {
     if (e instanceof GatewayError) {

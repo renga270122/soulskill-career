@@ -13,6 +13,7 @@ export function careerEvidence(content: unknown, source: string, prefix: string)
   return facts.map((text, i) => ({ id: `${prefix}-${i}`, source, text }));
 }
 export const coachOutput = z.object({
+  answer: z.string().trim().max(4000).default(''),
   evidenceIds: z.array(z.string()).max(8),
   suggestions: z.array(z.object({ title: z.string().min(1).max(200), action: z.string().min(1).max(1000), evidenceIds: z.array(z.string()).max(8) })).min(1).max(5),
   unknowns: z.array(z.string().min(1).max(500)).max(6),
@@ -23,6 +24,6 @@ export function groundedCoachOutput(raw: unknown, evidence: Evidence[]) {
   const byId = new Map(evidence.map(e => [e.id, e]));
   const ids = [...output.evidenceIds, ...output.suggestions.flatMap(s => s.evidenceIds)];
   if (ids.some(id => !byId.has(id))) throw new Error('The coach returned an unsupported source. Please try a new question.');
-  return { facts: output.evidenceIds.flatMap(id => { const e = byId.get(id); return e ? [e] : []; }), suggestions: output.suggestions.map(s => ({ title: s.title, action: s.action, sources: s.evidenceIds.flatMap(id => { const e = byId.get(id); return e ? [e] : []; }) })), unknowns: output.unknowns, nextAction: output.nextAction };
+  return { answer: output.answer, facts: output.evidenceIds.flatMap(id => { const e = byId.get(id); return e ? [e] : []; }), suggestions: output.suggestions.map(s => ({ title: s.title, action: s.action, sources: s.evidenceIds.flatMap(id => { const e = byId.get(id); return e ? [e] : []; }) })), unknowns: output.unknowns, nextAction: output.nextAction };
 }
 export type CoachGuidance = ReturnType<typeof groundedCoachOutput>;

@@ -128,3 +128,6 @@
 - [x] 7–8 Empty lists with one line and one button; delete confirmation naming the item, Undo for 5 seconds. Discussion publish/Undo/committed deletion verified with two new timer tests.
 - [x] 9–10 Field errors on leaving a field, focus first error on submit; focus rings, busy/live regions, 44 px tap targets. Two new validation tests; profile, discussion and feedback focus checks pass.
 - [x] Discussions and Plans & billing aligned with shared busy, validation, confirmation, Undo and retry feedback. Eleven desktop/phone browser checks passed with no page errors or horizontal overflow; temporary-member data only.
+
+# Real AI answers (requested 2026-12-18)
+- [x] Resume assistant and coach already call a real model; fixed written summaries arriving as notes that could not be added. Written summary, experience bullets and skills are now accepted when every quote is wording from the resume. Coach gives a direct answer above facts and suggestions. Verified with a temporary member: summary written, accepted and saved; bullets written; coach answer on desktop and phone width. Not checked: tailoring to a job description, skills task, the published site.
