@@ -118,3 +118,11 @@
 
 # Unique positioning (stated 2026-12-17)
 - [x] Lead the home page with: resume builder inspired by The Secret by Rhonda Byrne — Manifest, Believe, Achieve through Visualization, Affirmations and Desired actions; with an independence note. "First" claim left out until verified.
+
+# Action feedback on every screen (uploaded brief, 2026-12-18)
+- [ ] 1–2 Busy buttons with in-progress labels, no double clicks; success and plain-language error toasts with Try again.
+- [ ] 3 AI progress panel with steps, time hint, Cancel and AI actions left.
+- [ ] 4 Resume autosave after 1 second with status beside the title.
+- [ ] 5–6 Skeleton placeholders; top progress bar and instant menu highlight.
+- [ ] 7–8 Empty lists with one line and one button; delete confirmation naming the item, Undo for 5 seconds.
+- [ ] 9–10 Field errors on leaving a field, focus first error on submit; focus rings, busy/live regions, 44 px tap targets.

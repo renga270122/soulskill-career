@@ -13,6 +13,8 @@ import { createSignInHandoff } from "@/lib/sign-in-flow";
 import { careerSignupMetadata } from "@/lib/auth";
 import stepsAsset from "@/assets/rising-steps.webp.asset.json";
 import { affirmationAt, affirmationIndex } from "@/lib/affirmations";
+import { FieldError, invalidProps, useFormErrors } from "@/components/FieldError";
+import { reportError } from "@/lib/feedback";
 
 type Search = { mode?: "signin" | "signup" | undefined };
 
@@ -65,8 +67,15 @@ function AuthPage() {
     return () => { handoff.cancel(); data.subscription.unsubscribe(); };
   }, [navigate]);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  const form = useFormErrors({
+    ...(mode === "signup" && !fullName.trim() ? { name: "Enter your full name" } : {}),
+    ...(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? { email: "Enter a valid email address" } : {}),
+    ...(password.length < 8 ? { password: "Use at least 8 characters" } : {}),
+  });
+
+  async function submit(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (busy || !form.check()) return;
     setBusy(true);
     try {
       if (mode === "signup") {
@@ -83,9 +92,10 @@ function AuthPage() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        toast.success("Signed in");
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong");
+      reportError(err, mode === "signup" ? "Your account could not be created. Please try again." : "You could not be signed in. Check your email and password.", () => void submit());
     } finally {
       setBusy(false);
     }
@@ -98,8 +108,8 @@ function AuthPage() {
     try {
       const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/auth" });
       if (r.redirected) return;
-      if (r.error) toast.error(r.error.message ?? "Sign-in failed");
-    } catch { toast.error("Google sign-in couldn’t finish. Please try again."); }
+      if (r.error) reportError(r.error, "Google sign-in couldn’t finish. Please try again.", () => void signInWithGoogle());
+    } catch (error) { reportError(error, "Google sign-in couldn’t finish. Please try again.", () => void signInWithGoogle()); }
     finally { googleInFlight.current = false; setGoogleBusy(false); }
   }
 
@@ -135,14 +145,14 @@ function AuthPage() {
                 <Button variant="link"
                   type="button"
                   className="h-auto p-0 font-medium text-foreground"
-                  onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
+                  onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); form.reset(); }}
                 >
                   {mode === "signup" ? "Sign in" : "Create one"}
                 </Button>
               </p>
 
               <div className="mt-6 space-y-3">
-                <Button type="button" variant="outline" className="h-10 w-full" disabled={googleBusy || busy} aria-busy={googleBusy} onClick={signInWithGoogle}>
+                <Button type="button" variant="outline" className="w-full" disabled={busy} loading={googleBusy} loadingText="Opening Google…" onClick={signInWithGoogle}>
                   <GoogleLogo /> Continue with Google
                 </Button>
                 {mode === "signup" && (
@@ -154,20 +164,23 @@ function AuthPage() {
                 <span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" />
               </div>
 
-              <form onSubmit={submit} className="space-y-4">
+              <form onSubmit={submit} onBlur={form.onBlur} noValidate className="space-y-4">
                 {mode === "signup" && (
                   <div className="space-y-1.5">
                     <Label htmlFor="name">Full name</Label>
-                    <Input id="name" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                    <Input id="name" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} {...invalidProps("name", form.visible)} />
+                    <FieldError id="name" errors={form.visible} />
                   </div>
                 )}
                 <div className="space-y-1.5">
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} {...invalidProps("email", form.visible)} />
+                  <FieldError id="email" errors={form.visible} />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="password">Password</Label>
-                  <Input id="password" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+                  <Input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} {...invalidProps("password", form.visible)} />
+                  <FieldError id="password" errors={form.visible} />
                 </div>
                 {mode === "signup" && (
                   <div className="flex items-start gap-2">
@@ -175,8 +188,8 @@ function AuthPage() {
                     <Label htmlFor="email-updates" className="text-sm font-normal leading-snug text-muted-foreground">Email me about SoulSkill updates and offers (optional). You can change this any time in Privacy &amp; account.</Label>
                   </div>
                 )}
-                <Button type="submit" variant="ink" className="h-10 w-full" disabled={busy || googleBusy}>
-                  {busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
+                <Button type="submit" variant="ink" className="w-full" disabled={googleBusy} loading={busy} loadingText={mode === "signup" ? "Creating account…" : "Signing in…"}>
+                  {mode === "signup" ? "Create account" : "Sign in"}
                 </Button>
               </form>
             </>

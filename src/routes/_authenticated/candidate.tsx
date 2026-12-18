@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { DashboardSkeleton } from "@/components/Skeletons";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { FileText, Upload, ArrowRight, Sun } from "lucide-react";
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/_authenticated/candidate")({
     context.queryClient.ensureQueryData(resumesQuery(context.user.id)),
     context.queryClient.ensureQueryData(journeyQuery(context.user.id)),
   ]),
+  pendingComponent: DashboardSkeleton,
   component: CandidateDashboard,
 });
 

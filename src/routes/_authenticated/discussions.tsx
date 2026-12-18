@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { ListSkeleton } from "@/components/Skeletons";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/_authenticated/discussions")({
   staticData: { sitemap: false },
   head: () => pageMeta("Member discussions", "SoulSkill member career conversations and practical encouragement."),
   loader: ({ context }) => context.queryClient.ensureQueryData(discussionsQuery),
+  pendingComponent: ListSkeleton,
   errorComponent: DiscussionError,
   notFoundComponent: () => <p className="p-8">Discussion not found.</p>,
   component: DiscussionsPage,

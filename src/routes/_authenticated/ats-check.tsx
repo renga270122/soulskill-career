@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { ListSkeleton } from "@/components/Skeletons";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { resumesQuery } from "@/lib/career-queries";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/ats-check")({
   staticData: { sitemap: false },
   head: () => pageMeta("ATS keyword match", "Compare your private resume against a job description with a transparent keyword coverage estimate."),
   loader: ({ context }) => context.queryClient.ensureQueryData(resumesQuery(context.user.id)),
-  pendingComponent: () => <p role="status">Loading your resumes…</p>,
+  pendingComponent: ListSkeleton,
   errorComponent: ATSError,
   notFoundComponent: () => <p>Resume not found.</p>,
   component: ATSPage,

@@ -1,4 +1,4 @@
-import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
+import { Link, useNavigate, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import {
@@ -11,6 +11,7 @@ import { Brand } from "@/components/Brand";
 import { Button } from "@/components/ui/button";
 import { PublicFooter } from "@/components/PublicPages";
 import { WorkspaceBanner } from "@/components/Affirmation";
+import { reportError } from "@/lib/feedback";
 
 type NavItem = { label: string; icon: typeof User; to?: "/candidate" | "/profile" | "/resumes" | "/settings" | "/journey" | "/vision-board" | "/affirmations" | "/journal" | "/action-plan" | "/routine" | "/coach" | "/applications" | "/find-jobs" | "/interview-prep" | "/growth-report" | "/ats-check" | "/billing" | "/feedback" };
 
@@ -45,11 +46,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigation = NAV.filter(item => roles.includes("candidate") || (item.to && personalTools.has(item.to)))
     .map(item => item.to === "/candidate" ? { ...item, to: homeForRoles(roles) } : item);
 
+  const [signingOut, setSigningOut] = useState(false);
   async function signOut() {
-    await qc.cancelQueries();
-    qc.clear();
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await qc.cancelQueries();
+      qc.clear();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      await navigate({ to: "/auth", replace: true });
+    } catch (error) { reportError(error, "You could not be signed out. Please try again.", () => void signOut()); }
+    finally { setSigningOut(false); }
   }
 
   return (
@@ -65,7 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <NavRow item={{ label: "Plans & billing", icon: Star, to: "/billing" }} />
           <NavRow item={{ label: "Privacy & account", icon: Settings, to: "/settings" }} />
           <li>
-            <Button variant="ghost" onClick={signOut} className="w-full justify-start px-2 text-sidebar-foreground">
+            <Button variant="ghost" onClick={signOut} loading={signingOut} loadingText="Signing out…" className="w-full justify-start px-2 text-sidebar-foreground">
               <LogOut className="size-4" /> Sign out
             </Button>
           </li>
@@ -84,7 +92,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
         {menuOpen && <nav id="mobile-navigation" aria-label="Mobile navigation" className="border-b border-border bg-sidebar p-4 md:hidden">
           <ul className="grid gap-1 min-[380px]:grid-cols-2" onClick={() => setMenuOpen(false)}>{navigation.map(item => <NavRow key={item.label} item={item} />)}<NavRow item={{label:"Plans & billing",icon:Star,to:"/billing"}} /><NavRow item={{label:"Privacy & account",icon:Settings,to:"/settings"}} /></ul>
-          <Button variant="ghost" onClick={signOut} className="mt-3"><LogOut />Sign out</Button>
+          <Button variant="ghost" onClick={signOut} loading={signingOut} loadingText="Signing out…" className="mt-3"><LogOut />Sign out</Button>
         </nav>}
         <main className="min-w-0 flex-1 px-5 py-8 md:px-10 md:py-10"><WorkspaceBanner />{children}</main>
         <PublicFooter />
@@ -95,6 +103,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function NavRow({ item }: { item: NavItem }) {
   const Icon = item.icon;
+  // Highlight the tapped item at once, before the next page has loaded.
+  const [tapped, setTapped] = useState(false);
+  const loading = useRouterState({ select: s => s.status === "pending" });
+  const chosen = tapped && loading;
   if (!item.to) {
     return (
       <li aria-disabled="true" className="flex min-w-0 items-start gap-3 rounded-md px-2 py-2 text-sm text-muted-foreground/70">
@@ -106,7 +118,9 @@ function NavRow({ item }: { item: NavItem }) {
     <li>
       <Link
         to={item.to}
-        className="flex min-h-11 min-w-0 items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent"
+        onClick={() => setTapped(true)}
+        onBlur={() => setTapped(false)}
+        className={`flex min-h-11 min-w-0 items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent ${chosen ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground" : ""}`}
         activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground font-medium" }}
       >
         <Icon className="size-4 shrink-0" /> <span className="min-w-0">{item.label}</span>

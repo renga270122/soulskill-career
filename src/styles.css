@@ -204,3 +204,11 @@
 .career-tile { transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease; }
 @media (hover: hover) { .career-tile:hover { transform: translateY(-3px); box-shadow: var(--shadow-soft); border-color: var(--primary); } }
 @media (prefers-reduced-motion: reduce) { .soul-enter { animation: none; } .career-tile:hover { transform: none; } }
+
+/* Keyboard focus is always visible, on native controls and custom ones alike. */
+:focus-visible:not([tabindex="-1"]) { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+@keyframes nav-progress { from { transform: scaleX(0); } to { transform: scaleX(0.85); } }
+.nav-progress-run { animation: nav-progress 2.5s cubic-bezier(0.1, 0.7, 0.2, 1) both; }
+.nav-progress-done { transform: scaleX(1); opacity: 0; transition: opacity 300ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .nav-progress-run { animation: none; transform: scaleX(0.6); } }

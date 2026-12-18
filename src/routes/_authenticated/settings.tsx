@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { PageHeader, Panel } from "@/components/Dash";
 import { Button } from "@/components/ui/button";
 import { pageMeta } from "@/lib/page-meta";
+import { LinesSkeleton } from "@/components/Skeletons";
+import { reportError } from "@/lib/feedback";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -32,7 +34,7 @@ function SettingsPage() {
   const changeConsent = useMutation({
     mutationFn: (agreed: boolean) => saveConsent({ data: { agreed } }),
     onSuccess: async (result) => { await qc.invalidateQueries({ queryKey: consentKey }); toast.success(result.agreed ? "You will receive SoulSkill update emails" : "Update emails turned off"); },
-    onError: (e) => toast.error(e.message),
+    onError: (e, agreed) => { reportError(e, "Your email preference could not be saved. Please try again.", () => changeConsent.mutate(agreed)); },
   });
   const remove = useMutation({
     mutationFn: () => del(),
@@ -42,7 +44,7 @@ function SettingsPage() {
       toast.success("Your account and data were deleted");
       navigate({ to: "/", replace: true });
     },
-    onError: (e) => toast.error(e.message),
+    onError: (e) => { reportError(e, "Your account could not be deleted. Please try again.", () => remove.mutate()); },
   });
 
   return (
@@ -50,9 +52,9 @@ function SettingsPage() {
       <PageHeader eyebrow="Account" title="Privacy & account" />
       <Panel title="Personal workspace"><p className="break-words text-sm text-muted-foreground">{user.email}</p><p className="mt-3 text-sm text-muted-foreground">Your career details, resumes and personal reflections stay in your personal workspace. You choose when to export and share your documents.</p></Panel>
       <Panel title="Email preferences">
-        {consent.isPending ? <p role="status" className="text-sm text-muted-foreground">Loading your email preference…</p> : consent.isError ? <p role="alert" className="text-sm text-destructive">Your email preference could not load. Please refresh.</p> : (
+        {consent.isPending ? <LinesSkeleton label="Loading your email preference…" count={2} /> : consent.isError ? <div role="alert" className="space-y-3 text-sm text-destructive"><p>Your email preference could not load.</p><Button variant="outline" size="sm" onClick={() => void consent.refetch()}>Try again</Button></div> : (
           <div className="flex items-start gap-3">
-            <Switch id="email-updates" checked={consent.data.agreed} disabled={changeConsent.isPending} onCheckedChange={(v) => changeConsent.mutate(v)} />
+            <Switch id="email-updates" checked={consent.data.agreed} disabled={changeConsent.isPending} aria-busy={changeConsent.isPending} onCheckedChange={(v) => changeConsent.mutate(v)} />
             <div><Label htmlFor="email-updates">Email me about SoulSkill updates and offers</Label><p className="mt-1 text-sm text-muted-foreground">Optional. Off unless you choose it. Sign-in and account emails are sent either way.</p></div>
           </div>
         )}
@@ -63,12 +65,12 @@ function SettingsPage() {
         </p>
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="destructive" className="mt-4">Delete my account</Button>
+            <Button variant="destructive" className="mt-4" loading={remove.isPending} loadingText="Deleting account…">Delete my account</Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete your SoulSkill account?</AlertDialogTitle>
-              <AlertDialogDescription>All of your data will be permanently removed.</AlertDialogDescription>
+              <AlertDialogTitle className="break-words">Delete your SoulSkill account ({user.email})?</AlertDialogTitle>
+              <AlertDialogDescription>All of your data will be permanently removed. This cannot be undone.</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>

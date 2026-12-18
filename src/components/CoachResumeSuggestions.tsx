@@ -7,6 +7,8 @@ import { careerSchema, templateSchema, type CareerData } from '@/lib/career-sche
 import { presentationSchema } from '@/lib/resume-design';
 import { ResumeAssistant } from './ResumeAssistant';
 import { Input } from './ui/input';
+import { toast } from 'sonner';
+import { reportError } from '@/lib/feedback';
 
 type ResumeRow = { id: string; title: string; target_role: string | null; content: unknown; design_key?: string | null; presentation?: unknown };
 
@@ -26,12 +28,16 @@ export function CoachResumeSuggestions({ resume, userId, defaultRole }: { resume
       await save({ data: { title: `${resume.title} – ${role || 'tailored'}`.slice(0, 200), target_role: role.slice(0, 200), template: t.success ? t.data : templateSchema.options[0], presentation: p.success ? p.data : {}, content, original_id: null } });
       await qc.invalidateQueries({ queryKey: ['resumes', userId] });
       setStatus('Saved as a new tailored resume. Your original is unchanged.');
-    } catch { setStatus('The tailored copy could not be saved. Your original resume is unchanged.'); }
+      toast.success('Tailored resume saved');
+    } catch (e) {
+      setStatus('The tailored copy could not be saved. Your original resume is unchanged.');
+      reportError(e, 'The tailored copy could not be saved. Your original resume is unchanged.', () => void saveCopy(content));
+    }
   }
   return <section aria-label="Resume Studio suggestions" className="space-y-4 border-t border-border pt-6">
     <p className="text-sm text-muted-foreground">Using <strong>{resume.title}</strong>. Accepted suggestions are saved as a new tailored copy in <Link to="/resumes" className="underline">Resume Studio</Link>.</p>
     <label className="block space-y-1 text-sm">Target role<Input value={role} maxLength={200} onChange={e => setRole(e.target.value)} placeholder="e.g. Senior Solutions Architect" /></label>
     <ResumeAssistant key={resume.id} content={parsed.data} targetRole={role} onChange={saveCopy} onTailoredCopy={saveCopy} />
-    {status && <p role="status" className="text-sm">{status}</p>}
+    {status && <p role="status" aria-live="polite" aria-busy={status.endsWith('…')} className="text-sm">{status}</p>}
   </section>;
 }

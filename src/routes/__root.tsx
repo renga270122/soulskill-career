@@ -15,6 +15,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { identityTransition } from "@/lib/auth-events";
+import { NavProgress } from "@/components/NavProgress";
+import { ConfirmHost } from "@/components/ConfirmHost";
 
 function NotFoundComponent() {
   return (
@@ -144,7 +146,9 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <NavProgress />
       <Outlet />
+      <ConfirmHost />
       <Toaster />
     </QueryClientProvider>
   );

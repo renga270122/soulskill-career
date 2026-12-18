@@ -4,11 +4,12 @@ import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAccess } from "@/lib/billing-queries";
 import { fullAccess } from "@/lib/pricing";
+import { LinesSkeleton } from "./Skeletons";
 
 export function AccessGate({ feature, children }: { feature: string; children: ReactNode }) {
   const { user } = useRouteContext({ from: "/_authenticated" });
   const { data, isLoading } = useAccess(user.id);
-  if (isLoading) return <p role="status" className="text-sm text-muted-foreground">Checking your access…</p>;
+  if (isLoading) return <LinesSkeleton label="Checking your access…" count={4} />;
   if (data && fullAccess(data.category)) return <>{children}</>;
   return (
     <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-sm">
